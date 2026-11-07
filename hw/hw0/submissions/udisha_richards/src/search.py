@@ -87,14 +87,14 @@ def depthFirstSearch(problem: SearchProblem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     # Use a stack so we go deep first - last in, first out
-    frontier = util.Stack()
+    stack = util.Stack()
     # Keep track of where we have been so we dont loop forever
     visited = set()
     # Start with the start state and no actions yet
-    frontier.push((problem.getStartState(), []))
+    stack.push((problem.getStartState(), []))
 
-    while not frontier.isEmpty():
-        state, actions = frontier.pop()
+    while not stack.isEmpty():
+        state, actions = stack.pop()
 
         # If this is the goal, return the actions to get here
         if problem.isGoalState(state):
@@ -105,7 +105,7 @@ def depthFirstSearch(problem: SearchProblem):
             visited.add(state)
             # Look at all neighbours and push them onto the stack
             for nextState, action, cost in problem.getSuccessors(state):
-                frontier.push((nextState,actions + [action]))
+                stack.push((nextState,actions + [action]))
 
     return[]
 
@@ -114,8 +114,28 @@ def depthFirstSearch(problem: SearchProblem):
 
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    # use a queue so we go wide first
+    queue = util.Queue()
+    # keep track of where we have been
+    visited = set()
+    # start with the start state and no actions 
+    queue.push((problem.getStartState(),[]))
+
+    while not queue.isEmpty():
+        state, actions = queue.pop()
+        # if this is the goal, return the actions to get here
+        if problem.isGoalState(state):
+            return actions
+
+        #only expand this state if we have nnt seen it before
+        if state not in visited:
+            visited.add(state)
+            #look at all neighbours and push them onto the queue
+            for nextState, action, cost in problem.getSuccessors(state):
+                queue.push((nextState, actions + [action]))
+
+    return []
+    
 
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
