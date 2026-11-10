@@ -90,13 +90,10 @@ def depthFirstSearch(problem: SearchProblem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     "*** YOUR CODE HERE ***"
-    # util.raiseNotDefined()
-    # print(type(problem))
-    # print(problem.getStartState())
-    stack = util.Stack()
-    visited = set()
+    stack = util.Stack() # stack for DFS
+    visited = set() # keep track of visited states
 
-    # push start state and empty action list
+    # initialize stack--start state and empty actions list
     stack.push((problem.getStartState(), []))
 
     while not stack.isEmpty():
@@ -119,10 +116,10 @@ def depthFirstSearch(problem: SearchProblem):
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
     "*** YOUR CODE HERE ***"
-    # util.raiseNotDefined()
-    queue = util.Queue()
-    visited = set()
+    queue = util.Queue() # queue for BFS
+    visited = set() # keep track of visited states
 
+    # initialize queue--start state and empty actions list
     queue.push((problem.getStartState(), []))
 
     while not queue.isEmpty():
@@ -145,10 +142,11 @@ def breadthFirstSearch(problem: SearchProblem):
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
     "*** YOUR CODE HERE ***"
-    # util.raiseNotDefined()
-    queue = util.PriorityQueue()
+    queue = util.PriorityQueue() # priority queue for UCS
+    visited = set() # keep track of visited states
+
+    # initialize priority queue--start state, empty actions list, and cost 0
     queue.push((problem.getStartState(), [], 0), 0)
-    visited = set()
 
     while not queue.isEmpty():
         currentState, steps, existedCost = queue.pop()
