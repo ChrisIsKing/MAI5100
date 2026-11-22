@@ -113,3 +113,9 @@ List every use of generative AI for this homework, excluding the Part D experime
 | Tool | What I asked | How I used the answer |
 |---|---|---|
 | MetaAI |Asked it to explain the graph-search Depth First Search for question 1 in search.py and asked it to explain the visited aspect and how it prevents looping. | I used the explanation to understand the different parts of the code then typed it. |
+
+| MetaAI |Asked it to explain the graph-search Breadth First Search for question 2 in search.py and asked it to explain the visited aspect and how it prevents looping. | I used the explanation to understand the different parts of the code then typed it. I also asked it to help debug a TypeError and it pointed out I had written actions + [actions] instead of actions + [action], which I then fixed.|
+
+| MetaAI | Asked it to debug syntax errors for me in search.py and to explain the concept of UCS| Used it to debug the syntax errors in search.py (missing comma, typo) and also to help run pacman.py/autograder on mac with python3. I typed the code that i understand.|
+
+
