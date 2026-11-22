@@ -295,15 +295,22 @@ class CornersProblem(search.SearchProblem):
         Returns the start state (in your state space, not the full Pacman state
         space)
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        hasVisited = [False, False, False, False]
+        # if the starting position is a corner, mark the position
+        if self.startingPosition in self.corners:
+            key = self.corners.index (self.startingPosition)
+            hasVisited[key] = True
+
+        return (self.startingPosition, tuple(hasVisited))
+      
 
     def isGoalState(self, state: Any):
         """
         Returns whether this search state is a goal state of the problem.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # state = (position, visited)
+        return all (state[1])
+        
 
     def getSuccessors(self, state: Any):
         """
@@ -317,6 +324,9 @@ class CornersProblem(search.SearchProblem):
         """
 
         successors = []
+        currentPosition, visited = state
+        x, y = currentPosition
+
         for action in [Directions.NORTH, Directions.SOUTH, Directions.EAST, Directions.WEST]:
             # Add a successor state to the successor list if the action is legal
             # Here's a code snippet for figuring out whether a new position hits a wall:
@@ -324,8 +334,20 @@ class CornersProblem(search.SearchProblem):
             #   dx, dy = Actions.directionToVector(action)
             #   nextx, nexty = int(x + dx), int(y + dy)
             #   hitsWall = self.walls[nextx][nexty]
+            dx, dy = Actions.directionToVector(action)
+            nextx, nexty = int(x + dx), int(y + dy)
+            hitsWall = self.walls[nextx][nexty]
+            if hitsWall:
+                continue
 
-            "*** YOUR CODE HERE ***"
+            nextVisited = list(visited)
+            nextPosition = (nextx, nexty)
+            if nextPosition in self.corners:
+                key = self.corners.index(nextPosition)
+                nextVisited[key] = True
+
+            nextState = (nextPosition, tuple(nextVisited))
+            successors.append((nextState, action, 1)) 
 
         self._expanded += 1 # DO NOT CHANGE
         return successors
