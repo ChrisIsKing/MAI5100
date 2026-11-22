@@ -119,3 +119,5 @@ List every use of generative AI for this homework, excluding the Part D experime
 | MetaAI | Asked it to debug syntax errors for me in search.py and to explain the concept of UCS| Used it to debug the syntax errors in search.py (missing comma, typo) and also to help run pacman.py/autograder on mac with python3. I typed the code that i understand.|
 
 
+| MetaAI | Asked it to explain the A* search for question 4 step by step, Explain the maths aspect with a small example | I then wrote my version of the code in search.py and used worked out f = g + h by hand with manhattan distance. 
+
