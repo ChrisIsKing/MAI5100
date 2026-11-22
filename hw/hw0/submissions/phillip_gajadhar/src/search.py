@@ -90,8 +90,8 @@ def depthFirstSearch(problem: SearchProblem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     "*** YOUR CODE HERE ***"
-    stack = util.Stack() # stack for DFS
-    visited = set() # keep track of visited states
+    stack = util.Stack()  # stack for DFS
+    visited = set()  # keep track of visited states
 
     # initialize stack--start state and empty actions list
     stack.push((problem.getStartState(), []))
@@ -116,8 +116,8 @@ def depthFirstSearch(problem: SearchProblem):
 def breadthFirstSearch(problem: SearchProblem):
     """Search the shallowest nodes in the search tree first."""
     "*** YOUR CODE HERE ***"
-    queue = util.Queue() # queue for BFS
-    visited = set() # keep track of visited states
+    queue = util.Queue()  # queue for BFS
+    visited = set()  # keep track of visited states
 
     # initialize queue--start state and empty actions list
     queue.push((problem.getStartState(), []))
@@ -142,8 +142,8 @@ def breadthFirstSearch(problem: SearchProblem):
 def uniformCostSearch(problem: SearchProblem):
     """Search the node of least total cost first."""
     "*** YOUR CODE HERE ***"
-    queue = util.PriorityQueue() # priority queue for UCS
-    visited = set() # keep track of visited states
+    queue = util.PriorityQueue()  # priority queue for UCS
+    visited = set()  # keep track of visited states
 
     # initialize priority queue--start state, empty actions list, and cost 0
     queue.push((problem.getStartState(), [], 0), 0)
@@ -177,7 +177,31 @@ def nullHeuristic(state, problem=None):
 def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
     """Search the node that has the lowest combined cost and heuristic first."""
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    queue = util.PriorityQueue()  # priority queue for A* search
+    visited = {}  # keep track of visited states and their costs
+
+    # initialize priority queue--start state, empty actions list, and cost 0
+    queue.push((problem.getStartState(), [], 0), 0)
+
+    while not queue.isEmpty():
+        currentState, steps, existedCost = queue.pop()
+
+        if currentState in visited and visited[currentState] <= existedCost:
+            continue
+
+        if problem.isGoalState(currentState):
+            return steps
+
+        visited[currentState] = existedCost
+
+        for state, action, cost in problem.getSuccessors(currentState):
+            accumulatedCost = existedCost + cost
+            queue.push(
+                (state, steps + [action], accumulatedCost),
+                accumulatedCost + heuristic(state, problem),
+            )
+
+    return []
 
 
 # Abbreviations
