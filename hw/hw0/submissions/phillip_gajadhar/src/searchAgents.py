@@ -288,7 +288,7 @@ class CornersProblem(search.SearchProblem):
         for corner in self.corners:
             if not startingGameState.hasFood(*corner):
                 print('Warning: no food in corner ' + str(corner))
-        self._expanded = 0 # DO NOT CHANGE; Number of search nodes expanded
+        self._expanded = 0  # DO NOT CHANGE; Number of search nodes expanded
 
     def getStartState(self):
         """
@@ -296,14 +296,19 @@ class CornersProblem(search.SearchProblem):
         space)
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        outstanding_corners = tuple(
+            corner for corner in self.corners if corner != self.startingPosition
+        )
+
+        return (self.startingPosition, outstanding_corners)
 
     def isGoalState(self, state: Any):
         """
         Returns whether this search state is a goal state of the problem.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        _, outstanding_corners = state
+        return len(outstanding_corners) == 0
 
     def getSuccessors(self, state: Any):
         """
@@ -326,6 +331,19 @@ class CornersProblem(search.SearchProblem):
             #   hitsWall = self.walls[nextx][nexty]
 
             "*** YOUR CODE HERE ***"
+            position, outstanding_corners = state
+            x, y = position
+            dx, dy = Actions.directionToVector(action)
+            nextx, nexty = int(x + dx), int(y + dy)
+            next_position = (nextx, nexty)
+
+            if not self.walls[nextx][nexty]:
+                next_outstanding_corners = tuple(
+                    corner for corner in outstanding_corners if corner != next_position
+                )
+                successors.append(
+                    ((next_position, next_outstanding_corners), action, 1)
+                )
 
         self._expanded += 1 # DO NOT CHANGE
         return successors
