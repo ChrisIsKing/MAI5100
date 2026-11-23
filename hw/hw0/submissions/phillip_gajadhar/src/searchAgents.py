@@ -492,7 +492,16 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     """
     position, foodGrid = state
     "*** YOUR CODE HERE ***"
-    return 0
+    # Calculate the distance from the current position to each food item
+    # Todo: cache the distances, avoiding recalcuation
+    distances = [
+        mazeDistance(position, food, problem.startingGameState)
+        for food in foodGrid.asList()
+    ]
+
+    # Return the maximum distance to any food
+    return max(distances) if len(distances) > 0 else 0
+
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
