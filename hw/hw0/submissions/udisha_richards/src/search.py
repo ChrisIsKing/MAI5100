@@ -198,7 +198,7 @@ def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
         state, path, costSoFar = pq.pop()
 
         # If we have already found a cheaper way to this state, skip it
-        if state in bestCost and bestCost[state] < costSoFar:
+        if state in bestCost and bestCost[state] <= costSoFar:
             continue
         bestCost[state] = costSoFar
 

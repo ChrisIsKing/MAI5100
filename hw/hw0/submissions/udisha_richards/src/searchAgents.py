@@ -382,8 +382,34 @@ def cornersHeuristic(state: Any, problem: CornersProblem):
     corners = problem.corners # These are the corner coordinates
     walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
 
-    "*** YOUR CODE HERE ***"
-    return 0 # Default to trivial solution
+    position, visited = state
+    unvisited = [corner for i, corner in enumerate(corners) if not visited[i]]
+
+    if not unvisited:
+        return 0
+
+    total = 0
+    current_x, current_y = position
+    remaining = list(unvisited)
+
+    while remaining:
+        best = None
+        best_dist = 999999
+        for corner in remaining:
+            cx, cy = corner
+            d = abs(cx - current_x) + abs(cy - current_y)
+
+            if d < best_dist:
+                best_dist = d
+                best = corner
+
+        total += best_dist
+        current_x, current_y = best 
+        remaining.remove(best)
+
+    
+    return total
+
 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
@@ -476,8 +502,51 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     problem.heuristicInfo['wallCount']
     """
     position, foodGrid = state
-    "*** YOUR CODE HERE ***"
-    return 0
+    foodList = foodGrid.asList()
+
+    if not foodList:
+        return 0
+
+    px, py = position
+
+    #Find the box around all remaining food
+    xs = [x for x, y in foodList]
+    ys = [y for x, y in foodList]
+    minX, maxX = min(xs), max(xs)
+    minY, maxY = min(ys), max(ys)
+    width = maxX - minX
+    height = maxY - minY
+
+    # How far is pacman in the box? 
+    #If he's inside it in x, dx = 0, same for y
+
+    if px < minX:
+        dx = minX - px
+    elif px > maxX:
+        dx = px - maxX
+    else:
+        dx = 0
+
+    if py < minY:
+        dy = minY - py
+    elif py > maxY:
+        dy = py - maxY
+    else:
+        dy = 0
+
+
+    distanceToBox = dx + dy
+
+    #How far is the fsrthest dot?
+    farthest = 0
+    for fx, fy in foodList:
+        d = abs(px - fx) + abs(py - fy)
+        if d > farthest:
+            farthest = d
+
+    # Take the best of both ideas
+    boxEstimate = distanceToBox + width + height
+    return max(boxEstimate, farthest)
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
@@ -507,8 +576,8 @@ class ClosestDotSearchAgent(SearchAgent):
         walls = gameState.getWalls()
         problem = AnyFoodSearchProblem(gameState)
 
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return search.breadthFirstSearch(problem)
+        
 
 class AnyFoodSearchProblem(PositionSearchProblem):
     """
@@ -543,8 +612,8 @@ class AnyFoodSearchProblem(PositionSearchProblem):
         """
         x,y = state
 
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.food[x][y]
+        
 
 def mazeDistance(point1: Tuple[int, int], point2: Tuple[int, int], gameState: pacman.GameState) -> int:
     """

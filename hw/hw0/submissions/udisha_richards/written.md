@@ -121,3 +121,9 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | MetaAI | Asked it to explain the A* search for question 4 step by step, Explain the maths aspect with a small example | I then wrote my version of the code in search.py and used worked out f = g + h by hand with manhattan distance. 
 
+| MetaAI | Asked it to debug syntax errors for me in searchAgent.py and to explain the concept of the CornersProblem| Used it to debug the syntax and logic errors in searchAgent.py (misspelt word and addition of brackets that had to be taken out). 
+
+| MetaAI | Asked it to explain the design for cornersHeuristic in Q6, asked it to debug why A* was expanding 1,592,396 nodes on mediumCorners | I then wrote the code myself in searchAgents.py, change the code after debugging and got the final expansion count dropped to 692 |
+
+| MetaAI | Asked it to explain the design for foodHeuristic in Q7, asked it t0 debug why A* was expanding 9342 nodes on trickySearch | I then wrote the code myself in searchAgents.py, change the code after debugging and got the final expansion count dropped to 8600 |
+
