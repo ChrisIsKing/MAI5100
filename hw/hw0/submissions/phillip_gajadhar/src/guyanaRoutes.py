@@ -13,7 +13,9 @@ import time
 import search
 import util
 
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "guyana_roads.txt")
+DATA_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data", "guyana_roads.txt"
+)
 EARTH_RADIUS_KM = 6371.0
 
 
@@ -44,8 +46,12 @@ class RoadMap:
                 elif kind == "ROAD":
                     a, b, km, hours, ferry = fields
                     is_ferry = ferry.lower() == "yes"
-                    self.roads.setdefault(a, []).append((b, float(km), float(hours), is_ferry))
-                    self.roads.setdefault(b, []).append((a, float(km), float(hours), is_ferry))
+                    self.roads.setdefault(a, []).append(
+                        (b, float(km), float(hours), is_ferry)
+                    )
+                    self.roads.setdefault(b, []).append(
+                        (a, float(km), float(hours), is_ferry)
+                    )
 
     def towns(self):
         return sorted(self.coords)
@@ -55,8 +61,10 @@ def haversineKm(coord1, coord2):
     """Great-circle (straight-line) distance in km between two (lat, lon) points."""
     lat1, lon1 = map(math.radians, coord1)
     lat2, lon2 = map(math.radians, coord2)
-    a = (math.sin((lat2 - lat1) / 2) ** 2
-         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    a = (
+        math.sin((lat2 - lat1) / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    )
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
 
@@ -86,11 +94,11 @@ class GuyanaRouteProblem(search.SearchProblem):
 
     def getStartState(self):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.start
 
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return state == self.goal
 
     def getSuccessors(self, state):
         """
@@ -100,7 +108,11 @@ class GuyanaRouteProblem(search.SearchProblem):
         """
         self._expanded += 1  # do not change
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        successors = []
+        for neighbor, km, hours, _ in self.roadMap.roads[state]:
+            stepCost = km if self.costMode == "km" else hours
+            successors.append((neighbor, neighbor, stepCost))
+        return successors
 
     def getCostOfActions(self, actions):
         """
@@ -108,7 +120,22 @@ class GuyanaRouteProblem(search.SearchProblem):
         Return 999999 if any step is not a road.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        if actions is None:
+            return 999999
+
+        current = self.start
+        totalCost = 0
+
+        for nextTown in actions:
+            for neighbor, km, hours, _ in self.roadMap.roads[current]:
+                if neighbor == nextTown:
+                    totalCost += km if self.costMode == "km" else hours
+                    current = nextTown
+                    break
+            else:
+                return 999999
+
+        return totalCost
 
 
 def straightLineHeuristic(state, problem):
@@ -122,7 +149,14 @@ def straightLineHeuristic(state, problem):
     and justify your choice in your written answers.
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    stateCoords = problem.roadMap.coords[state]
+    goalCoords = problem.roadMap.coords[problem.goal]
+
+    if problem.costMode == "km":
+        return haversineKm(stateCoords, goalCoords)
+
+    # Q10 replaces this admissible but trivial hours estimate.
+    return 0
 
 
 def runExperiment(start, goal, costMode="km"):
@@ -147,7 +181,10 @@ def runExperiment(start, goal, costMode="km"):
         path = alg(problem)
         ms = (time.perf_counter() - t0) * 1000
         cost = problem.getCostOfActions(path)
-        print("%-8s %10.1f %10d %10.2f  %s" % (name, cost, problem._expanded, ms, " -> ".join([start] + path)))
+        print(
+            "%-8s %10.1f %10d %10.2f  %s"
+            % (name, cost, problem._expanded, ms, " -> ".join([start] + path))
+        )
 
 
 def greedySearch(problem, heuristic):
@@ -156,12 +193,38 @@ def greedySearch(problem, heuristic):
     Graph search (keep a set of expanded states).
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    queue = util.PriorityQueue()
+    expanded = set()
+    start = problem.getStartState()
+    queue.push((start, []), heuristic(start, problem))
+
+    while not queue.isEmpty():
+        state, actions = queue.pop()
+
+        if state in expanded:
+            continue
+
+        if problem.isGoalState(state):
+            return actions
+
+        expanded.add(state)
+
+        for successor, action, _ in problem.getSuccessors(state):
+            if successor not in expanded:
+                queue.push(
+                    (successor, actions + [action]),
+                    heuristic(successor, problem),
+                )
+
+    return []
 
 
 if __name__ == "__main__":
     import sys
+
     if len(sys.argv) >= 3:
-        runExperiment(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "km")
+        runExperiment(
+            sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "km"
+        )
     else:
         runExperiment("Georgetown", "Lethem", "km")
