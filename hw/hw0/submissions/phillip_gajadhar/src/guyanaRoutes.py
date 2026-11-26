@@ -17,6 +17,7 @@ DATA_FILE = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "data", "guyana_roads.txt"
 )
 EARTH_RADIUS_KM = 6371.0
+MAX_SPEED_KMH = 72.0
 
 
 class RoadMap:
@@ -151,12 +152,14 @@ def straightLineHeuristic(state, problem):
     "*** YOUR CODE HERE ***"
     stateCoords = problem.roadMap.coords[state]
     goalCoords = problem.roadMap.coords[problem.goal]
+    straightLineKm = haversineKm(stateCoords, goalCoords)
 
     if problem.costMode == "km":
-        return haversineKm(stateCoords, goalCoords)
+        return straightLineKm
 
-    # Q10 replaces this admissible but trivial hours estimate.
-    return 0
+    # Dividing by a safe upper bound on every segment's speed gives a lower bound on the travel time. 
+    # The fastest speed limit in Guyana is 72 km/h.
+    return straightLineKm / MAX_SPEED_KMH
 
 
 def runExperiment(start, goal, costMode="km"):

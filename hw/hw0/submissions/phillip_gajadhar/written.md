@@ -294,7 +294,24 @@ Paste the final lines of `python autograder.py --no-graphics`:
 
 ### Heuristic for the "hours" cost mode
 
-Explain the speed you divide by and why it guarantees admissibility:
+The fastest segment in the supplied network is Soesdyke--Linden, whose average
+speed is
+
+$$
+\frac{75.3\text{ km}}{1.05\text{ hours}}\approx 71.714\text{ km/h}.
+$$
+
+Using 72 km/h as a safe upper bound and define the hours heuristic as
+
+$$
+h(n)=\frac{d_{\text{haversine}}(n,\text{goal})}{72}.
+$$
+
+This is admissible because straight-line distance cannot exceed road distance,
+and 72 km/h is at least as fast as every segment in the network. It is also
+consistent: the haversine distance obeys the triangle inequality, and for each
+road the straight-line distance divided by 72 is no greater than that road's
+travel time. Thus $h(n)\le c(n,n')+h(n')$ for every neighboring pair.
 
 ### C3.1 Results table
 
