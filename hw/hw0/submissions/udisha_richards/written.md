@@ -9,16 +9,42 @@
 
 ### B1. State spaces and uninformed search
 
-1.
-2.
-3.
-4.
+### 1. State space for states 1 to 15
+
+```
+Level 0:                      1
+                         /         \
+Level 1:                2           3
+                      /   \       /   \
+Level 2:             4     5     6     7
+                    / \   / \   / \   / \
+Level 3:           8   9 10 11 12 13 14 15
+
+
+2. Visit orders (goal = 11)
+
+- BreadthFirstSearch: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+- Depth-limited (limit 3): 1, 2, 4, 8, 9, 5, 10, 11
+- Iterative deepening:
+  - Limit 0: 1
+  - Limit 1: 1, 2, 3
+  - Limit 2: 1, 2, 4, 5, 3, 6, 7
+  - Limit 3: 1, 2, 4, 8, 9, 5, 10, 11
+  Therefore at Limit 3: 1,2,3,4,8,9,5,10,11
+
+3. Bidirectional searching will definitely work well here. This is because forward search will contain 2 branching factors which are (k → 2k or 2k+1).
+Backward branching, on the other hand, only contains 1. Every state has exactly one parent, ⌊k/2⌋. From 11 you go 11 → 5 → 2 → 1, with no choices to make. It is just a straight line so the two searches meet almost immediately. 
+
+4. Value of the goal state 11 in binary is 1011. Drop the leading 1 and read the remaining bits left to right (0 = left, 1 = right). Therefore 011 will be left,, right, right which are: 1->2->5->11.
+It tells you that a search can be made unnecessary with a clever search problem. The right way of looking at the search problem can turn a search into a simple calculation. 
 
 ### B2. Problem formulation and heuristics
 
-1.
-2.
-3.
+1. n² × (n² − 1) × ... × (n² − n + 1) = (n²)! / (n² − n)! 
+
+2. Every vehicle picks one of 5 actions (up, down, left, right, stay), so roughly 5ⁿ combined actions. If there is a collision some can be removed and a hop-over can add a few extra. So 5ⁿ is the right order of magnitude.
+
+3. 
 4.
 
 ### B3. Proofs about heuristics
@@ -127,3 +153,4 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | MetaAI | Asked it to explain the design for foodHeuristic in Q7, asked it t0 debug why A* was expanding 9342 nodes on trickySearch | I then wrote the code myself in searchAgents.py, change the code after debugging and got the final expansion count dropped to 8600 |
 
+| MetaAI | Asked it to explain closestDotSearchAgent for Q8 in searchAgent.py I used the explanation to explain the different parts for the code then typed it out. 
