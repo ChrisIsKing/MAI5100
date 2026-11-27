@@ -315,17 +315,101 @@ travel time. Thus $h(n)\le c(n,n')+h(n')$ for every neighboring pair.
 
 ### C3.1 Results table
 
+The runtimes below are single-run wall-clock measurements on my machine. Since
+the graph contains only 21 towns, the sub-millisecond values should be treated
+as approximate.
+
 | Start → Goal | Mode | Algorithm | Cost | Expanded | ms | Route |
 |---|---|---|---|---|---|---|
-| | | BFS | | | | |
-| | | DFS | | | | |
-| | | UCS | | | | |
-| | | Greedy | | | | |
-| | | A* | | | | |
+| Georgetown → Lethem | km | BFS | 555.6 | 20 | 0.04 | Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem |
+| Georgetown → Lethem | km | DFS | 573.8 | 20 | 0.03 | Georgetown → Timehri → Soesdyke → Linden → Kurupukari → Annai → Lethem |
+| Georgetown → Lethem | km | UCS | 555.6 | 20 | 0.06 | Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem |
+| Georgetown → Lethem | km | Greedy | 573.8 | 6 | 0.06 | Georgetown → Timehri → Soesdyke → Linden → Kurupukari → Annai → Lethem |
+| Georgetown → Lethem | km | A* | 555.6 | 16 | 0.06 | Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem |
+| Charity → Corriverton | hours | BFS | 9.5 | 20 | 0.05 | Charity → Anna Regina → Parika → Vreed en Hoop → Georgetown → Ogle → Mahaica → Rosignol → New Amsterdam → Corriverton |
+| Charity → Corriverton | hours | DFS | 26.6 | 15 | 0.03 | Charity → Anna Regina → Parika → Bartica → Mahdia → Linden → Soesdyke → Mahaica → Rosignol → New Amsterdam → Corriverton |
+| Charity → Corriverton | hours | UCS | 9.5 | 13 | 0.05 | Charity → Anna Regina → Parika → Vreed en Hoop → Georgetown → Ogle → Mahaica → Rosignol → New Amsterdam → Corriverton |
+| Charity → Corriverton | hours | Greedy | 10.9 | 10 | 0.07 | Charity → Anna Regina → Parika → Vreed en Hoop → Georgetown → Timehri → Soesdyke → Mahaica → Rosignol → New Amsterdam → Corriverton |
+| Charity → Corriverton | hours | A* | 9.5 | 12 | 0.08 | Charity → Anna Regina → Parika → Vreed en Hoop → Georgetown → Ogle → Mahaica → Rosignol → New Amsterdam → Corriverton |
+| Bartica → Kwakwani | km | BFS | 568.5 | 9 | 0.03 | Bartica → Mahdia → Linden → Kwakwani |
+| Bartica → Kwakwani | km | DFS | 516.4 | 15 | 0.02 | Bartica → Parika → Vreed en Hoop → Georgetown → Timehri → Soesdyke → Linden → Kwakwani |
+| Bartica → Kwakwani | km | UCS | 498.2 | 17 | 0.04 | Bartica → Parika → Vreed en Hoop → Georgetown → Diamond → Soesdyke → Linden → Kwakwani |
+| Bartica → Kwakwani | km | Greedy | 568.5 | 3 | 0.04 | Bartica → Mahdia → Linden → Kwakwani |
+| Bartica → Kwakwani | km | A* | 498.2 | 12 | 0.05 | Bartica → Parika → Vreed en Hoop → Georgetown → Diamond → Soesdyke → Linden → Kwakwani |
+| Parika → Anna Regina | hours | BFS | 5.0 | 2 | 0.01 | Parika → Anna Regina |
+| Parika → Anna Regina | hours | DFS | 5.0 | 19 | 0.03 | Parika → Anna Regina |
+| Parika → Anna Regina | hours | UCS | 5.0 | 14 | 0.03 | Parika → Anna Regina |
+| Parika → Anna Regina | hours | Greedy | 5.0 | 1 | 0.03 | Parika → Anna Regina |
+| Parika → Anna Regina | hours | A* | 5.0 | 10 | 0.05 | Parika → Anna Regina |
+| Georgetown → Timehri | km | BFS | 43.8 | 4 | 0.01 | Georgetown → Timehri |
+| Georgetown → Timehri | km | DFS | 43.8 | 1 | 0.01 | Georgetown → Timehri |
+| Georgetown → Timehri | km | UCS | 42.6 | 6 | 0.02 | Georgetown → Diamond → Soesdyke → Timehri |
+| Georgetown → Timehri | km | Greedy | 43.8 | 1 | 0.02 | Georgetown → Timehri |
+| Georgetown → Timehri | km | A* | 42.6 | 4 | 0.02 | Georgetown → Diamond → Soesdyke → Timehri |
+| Georgetown → Timehri | hours | BFS | 0.9 | 4 | 0.01 | Georgetown → Timehri |
+| Georgetown → Timehri | hours | DFS | 0.9 | 1 | 0.01 | Georgetown → Timehri |
+| Georgetown → Timehri | hours | UCS | 0.9 | 6 | 0.02 | Georgetown → Timehri |
+| Georgetown → Timehri | hours | Greedy | 0.9 | 1 | 0.02 | Georgetown → Timehri |
+| Georgetown → Timehri | hours | A* | 0.9 | 5 | 0.02 | Georgetown → Timehri |
+
+The Georgetown–Lethem route crosses the Kurupukari–Annai ferry. The
+Charity–Corriverton and Parika–Anna Regina routes use the Parika–Anna Regina
+ferry, and every route out of Bartica begins on one of its ferry connections.
 
 ### C3.2 Analysis
 
+**Optimality.** UCS was optimal in every experiment because all edge costs are
+nonnegative. A* returned the same optimal costs as UCS because its heuristic is
+admissible and consistent in both modes. BFS and DFS have no weighted-cost
+optimality guarantee. BFS minimizes the number of roads, not kilometres or
+hours; for example, it chose the direct Georgetown–Timehri road at 43.8 km,
+while UCS and A* found the 42.6 km route through Diamond and Soesdyke. On the
+Bartica–Kwakwani query, BFS returned 568.5 km and DFS returned 516.4 km, both
+worse than the 498.2 km optimum. They were optimal on some other runs only by
+coincidence or because the useful route was structurally unavoidable.
+
+**Greedy search.** Greedy search often expanded very few nodes, but it failed
+whenever choosing the town that looked closest to the goal led to an expensive
+route. It returned 573.8 km instead of 555.6 km from Georgetown to Lethem,
+568.5 km instead of 498.2 km from Bartica to Kwakwani, and 10.9 hours instead
+of 9.5 hours from Charity to Corriverton. Greedy uses only $h(n)$ and ignores
+both the cost already paid and the actual road or ferry cost needed to reach a
+promising-looking town.
+
+**A* versus UCS.** Across the six runs, UCS expanded 76 nodes and A* expanded
+59, a reduction of about 22%. The individual reductions were 20% for
+Georgetown–Lethem, 8% for Charity–Corriverton, 29% for Bartica–Kwakwani, 29%
+for Parika–Anna Regina, 33% for Georgetown–Timehri in kilometre mode, and 17%
+for the same pair in hours mode. The hours heuristic is deliberately
+conservative because it assumes travel at 72 km/h everywhere, so on some
+queries it provides less separation between alternatives; this explains why
+A* sometimes expanded almost as many nodes as UCS.
+
+**Distance versus time.** The optimal route changed between the two modes for
+Georgetown–Timehri. In kilometre mode, the three-road route through Diamond
+and Soesdyke costs 42.6 km, slightly less than the 43.8 km direct road. In hours
+mode, the direct road takes 0.87 hours, compared with 0.90 hours through
+Diamond and Soesdyke, so the direct route becomes optimal. Ferries make this
+distinction even more important: Parika–Anna Regina is only 58.1 km but takes
+5.01 hours. In the selected ferry queries that crossing is a bridge to the
+Essequibo coast, so the route cannot avoid it; changing cost modes changes its
+penalty rather than its inclusion. The same issue occurs on the
+Kurupukari–Annai connection toward Lethem.
+
 ### C3.3 Formulation critique
+
+The model ignores at least two important features of real travel:
+
+1. **Ferry schedules and waiting times.** A ferry may operate only at certain
+   times, and a traveler may wait before boarding. To model this, I would change
+   a state from just `town` to `(town, time_slot)`, add an explicit wait action,
+   and allow a ferry action only at its scheduled departure. Road and ferry
+   costs would advance the time component. With $T$ time slots, the state space
+   would grow from $|V|$ town states to as many as $|V|T$ time-dependent states.
+2. **Seasonal road conditions.** Rain can substantially change speeds or make
+   roads such as the Linden–Lethem corridor temporarily impassable. A realistic
+   model would make edge availability and cost depend on season, weather, and
+   possibly vehicle type rather than treating each road cost as fixed.
 
 ---
 
@@ -361,4 +445,11 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| OpenAI Codex | Explain Q5 and review my `CornersProblem` state representation. | I used the explanation to implement and check the position/outstanding-corners state. |
+| OpenAI Codex | Advise on Q6 and review my `cornersHeuristic`. | I used the admissibility guidance and test results to validate the heuristic. |
+| OpenAI Codex | Advise on Q7, review `foodHeuristic`, and add distance caching. | I used the explanation to understand the heuristic and accepted the tested cache refactor. |
+| OpenAI Codex | Advise on Q8. | I used the explanation of `AnyFoodSearchProblem` and BFS to understand the implementation. |
+| OpenAI Codex | Explain and complete Part B, create its state-space diagram, and revise selected answers. | I reviewed the derivations, diagram, and Guyana hand traces against the supplied data. |
+| OpenAI Codex | Advise on and implement Q9. | I reviewed the route-problem model and greedy search implementation after its tests passed. |
+| OpenAI Codex | Advise on and implement Q10. | I reviewed the 72 km/h heuristic argument and its admissibility and consistency tests. |
+| OpenAI Codex | Complete C3 using measured route experiments. | I reviewed the results table, comparison of algorithms, ferry analysis, and formulation critique. |
