@@ -481,21 +481,111 @@ Paste the final lines of `python autograder.py --no-graphics`:
 
 Explain the speed you divide by and why it guarantees admissibility:
 
-### C3.1 Results table
+## Part C — Experiments and Analysis
 
-| Start → Goal | Mode | Algorithm | Cost | Expanded | ms | Route |
-|---|---|---|---|---|---|---|
-| | | BFS | | | | |
-| | | DFS | | | | |
-| | | UCS | | | | |
-| | | Greedy | | | | |
-| | | A* | | | | |
+### C3.1 Results Table
+
+I tested five different starting-point and destination pairs, using both kilometres and hours. For two of the journeys, I used both cost modes to see whether the best route would change.
+
+The results are recorded below. Runtime is measured in milliseconds (ms).
+
+| Journey | Mode | Algorithm | Cost | Expanded | Runtime (ms) |
+|---|---|---|---:|---:|---:|
+| Georgetown–Lethem | km | BFS | 555.6 | 20 | 0.10 |
+| | | DFS | 573.8 | 20 | 0.06 |
+| | | UCS | 555.6 | 20 | 0.06 |
+| | | Greedy | 573.8 | 6 | 0.16 |
+| | | A* | 555.6 | 16 | 0.16 |
+| Charity–Corriverton | hours | BFS | 9.5 | 20 | 0.03 |
+| | | DFS | 26.6 | 15 | 0.02 |
+| | | UCS | 9.5 | 13 | 0.03 |
+| | | Greedy | 10.9 | 10 | 0.11 |
+| | | A* | 9.5 | 12 | 0.08 |
+| Charity–Corriverton | km | BFS | 322.0 | 20 | 0.04 |
+| | | DFS | 1076.5 | 15 | 0.03 |
+| | | UCS | 322.0 | 15 | 0.04 |
+| | | Greedy | 403.4 | 10 | 0.06 |
+| | | A* | 322.0 | 12 | 0.04 |
+| Bartica–Ituni | hours | BFS | 13.6 | 7 | 0.03 |
+| | | DFS | 11.4 | 16 | 0.02 |
+| | | UCS | 8.7 | 14 | 0.03 |
+| | | Greedy | 13.6 | 3 | 0.07 |
+| | | A* | 8.7 | 11 | 0.09 |
+| Bartica–Ituni | km | BFS | 527.1 | 7 | 0.02 |
+| | | DFS | 558.0 | 16 | 0.03 |
+| | | UCS | 456.8 | 15 | 0.04 |
+| | | Greedy | 527.1 | 3 | 0.05 |
+| | | A* | 456.8 | 11 | 0.04 |
+| Georgetown–Bartica | hours | BFS | 5.3 | 11 | 0.03 |
+| | | DFS | 14.1 | 13 | 0.04 |
+| | | UCS | 5.3 | 14 | 0.04 |
+| | | Greedy | 5.3 | 7 | 0.16 |
+| | | A* | 5.3 | 12 | 0.12 |
+| Linden–Charity | km | BFS | 779.8 | 20 | 0.04 |
+| | | DFS | 779.8 | 7 | 0.02 |
+| | | UCS | 239.1 | 16 | 0.03 |
+| | | Greedy | 239.1 | 7 | 0.10 |
+| | | A* | 239.1 | 9 | 0.06 |
 
 ### C3.2 Analysis
 
-### C3.3 Formulation critique
+**Which algorithms were optimal?**
 
----
+From my results, UCS and A* found the lowest-cost route in all seven experiments. BFS also found the lowest-cost route in some cases, but not all. DFS did not find the lowest-cost route in these tests.
+
+**When did Greedy Search fail?**
+
+Greedy Search did not always find the best route because it focused on the estimated distance remaining rather than the total cost of the journey.
+
+For example, from Bartica to Ituni, Greedy returned 527.1 km, while UCS and A* found a route of 456.8 km. This shows that choosing what appears closest to the destination does not always produce the shortest journey.
+
+**Did A* reduce the number of expansions?**
+
+Yes. A* expanded fewer towns than UCS in every experiment.
+
+For example, from Linden to Charity, UCS expanded 16 towns, while A* expanded only 9. This was a reduction of 7 towns.
+
+For Georgetown to Lethem, A* reduced the expansions from 20 to 16.
+
+The heuristic helped A* focus on more promising routes. However, the runtime measurements were very small and varied between tests, so fewer expansions did not always mean a lower recorded runtime.
+
+**Did the best route change between kilometres and hours?**
+
+For the journeys I tested using both cost modes, the optimal route did not change.
+
+However, the ferry connections are important because a route that is short in kilometres may take much longer when ferry travel and waiting are considered.
+
+For example, the route from Charity to Corriverton includes the ferry connection between Anna Regina and Parika. The ferry has a high travel-time cost compared with its distance.
+
+Therefore, the shortest-distance route will not necessarily be the fastest route in every situation.
+
+### C3.3 Problem Formulation Critique
+
+Two important things that the model does not fully consider are ferry schedules and road conditions during the rainy season.
+
+**Ferry schedules:** A traveler may arrive at a ferry crossing and have to wait several hours before the next departure. The model uses a fixed travel time and does not account for the time of arrival.
+
+To improve this, I would include the current time as part of the state, so the state would contain both the town and the time. The cost of using a ferry could then include the waiting time until the next departure.
+
+However, this would increase the size of the search space because the same town could be visited at different times.
+
+**Road conditions:** During the rainy season, roads may become difficult to travel on, particularly along the Linden–Lethem route. This could affect travel times and even make some roads temporarily unavailable.
+
+### Q10 — Justification of the Travel-Time Heuristic
+
+For the hours cost mode, I used the straight-line distance divided by the highest average speed of any road segment in the network.
+
+The formula is:
+
+**h(n) = straight-line distance / maximum network speed**
+
+I calculated the speed of a road segment by dividing its distance in kilometres by its estimated travel time in hours.
+
+Using the highest speed gives a lower estimate of the travel time remaining because it assumes that the journey could be completed at the fastest speed available anywhere in the network.
+
+Therefore, the estimate cannot be greater than the actual minimum travel time, provided the road distances are at least their straight-line distances. This makes the heuristic admissible. It is also consistent because the straight-line distances satisfy the triangle inequality and each road's travel time is at least its straight-line distance divided by the maximum network speed.
+
+Unlike returning zero for every town, this heuristic provides a useful estimate to guide A* toward its destination.
 
 ## Part D: Search vs. LLMs
 
