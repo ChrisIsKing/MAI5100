@@ -290,7 +290,7 @@ For each instance: model and version, exact prompt, full response.
 ---
 Below is a road network for Guyana. Each ROAD line is: town A | town B | distance in km | travel time in hours | ferry (yes/no). Roads are two-way. You may ONLY use the roads listed; do not assume any other roads exist.
 
-"this is reused for instances 2 and 3"<br>
+"this roads txt is used for instances 1, 2 and 3"<br>
 TOWN Georgetown | 6.80326 | -58.14554
 TOWN Ogle | 6.76785 | -58.11525
 TOWN Diamond | 6.71445 | -58.18955
@@ -536,23 +536,23 @@ Soesdyke to Linden: 75.3 km
 
 Solve this 8-puzzle in the fewest move possible
 
-START
--------------
-| 3 | 1 | 2 |
--------------
-|   | 6 | 5 |
--------------
-| 7 | 4 | 8 |
--------------
 
-GOAL
--------------
+**START**
+
+|   |   |   |
+|:-:|:-:|:-:|
+| 3 | 1 | 2 |
+|   | 6 | 5 |
+| 7 | 4 | 8 |
+
+**GOAL**
+
+|   |   |   |
+|:-:|:-:|:-:|
 |   | 1 | 2 |
--------------
 | 3 | 4 | 5 |
--------------
 | 6 | 7 | 8 |
--------------
+
 
 Give your answer as a comma-separated list of blank moves, like "left, up, right", and return how many moves it is. Do not write or run code.
 
@@ -703,7 +703,7 @@ List every use of generative AI for this homework, excluding the Part D experime
 | Tool | What I asked | How I used the answer |
 |---|---|---|
 | Claude | Give me Pseudocode for {search algortihm} | Implementing the serch algorithms in Part A Q1 to Q8|
-| Claude Code | My implementation for Q9 doesn't seem to pass any test case, can you identify the problem?  |  Pointed me to a flaw in my greedy function that i fixed promptl |
-| Claude | Format {text} to according to {example}, ensure to resolve any possible spealing or gramatical inconsistencies  |  This prompt was heaviliy used in parts b and c to <br/> have special charcters and line breaks repreented without repition.<br/> I was experiencing much difficulty in editing this document to seem more pleasing to the eye.<br/>This also goes for populating every table with large amounts of data|
-| Claude Code  | Explain why strightLineHeuristic is dmissble for the hours mode  |  Used its proof as a basis for my written justification. It also recommended an aoptional hardening of maxSpeedKm |
-| Learn Harness  | Teach me the concepts of B2 AND B3  |  This gave a more in depth undertanding of state spaces and heuristics by specifically trgeting my edge cases as it relates to these two, giving me the ability to answer them confidently, not giving me the answers<br/>without giving me the answers. It's not necessarily GenAi however it did contribute alot to my understanding |
+| Claude Code | My implementation for Q9 doesn't seem to pass any test case, can you identify the problem?  |  Pointed me to a flaw in my greedy function that i fixed promptly |
+| Claude | Format {text} according to {example}, ensure to resolve any possible spealing or gramatical inconsistencies  |  This prompt was heaviliy used in parts b and c to <br/> have special charcters and line breaks represented without repetition.<br/> I was experiencing much difficulty in editing this document to seem more pleasing to the eye.<br/>This also goes for populating every table in the document. Also, the example is a paragraph i've written by myself first with the tags|
+| Claude Code  | Explain why my strightLineHeuristic is admissable for the hours mode  |  Used its proof as a basis for my written justification. It also recommended an aoptional hardening of maxSpeedKm |
+| Learn Harness  | Teach me the concepts of B2 AND B3  |  This gave a more in depth undertanding of state spaces and heuristics by specifically targeting my edge cases as it relates to these two, giving me the ability to answer them confidently,<br/>without giving me the answers. It's not necessarily GenAi however it did contribute alot to my understanding |
