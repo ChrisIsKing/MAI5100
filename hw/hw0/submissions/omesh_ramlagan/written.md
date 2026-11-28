@@ -1,7 +1,7 @@
 # HW0 Written Answers
 
-**Name:**
-**Student ID:**
+**Name: Omesh Ramlagan**
+**Student ID: 1030001**
 
 ---
 
@@ -9,10 +9,34 @@
 
 ### B1. State spaces and uninformed search
 
-1.
-2.
-3.
-4.
+1. Diagram of the state space for 1 to 15 using successors $2k$ and $2k+1$
+
+```text
+                        1
+                 ┌──────┴──────┐
+                 2             3
+              ┌──┴──┐       ┌──┴──┐
+              4     5       6     7
+            ┌─┴─┐ ┌─┴─┐   ┌─┴─┐ ┌─┴─┐
+            8   9 10 11  12  13 14  15
+```
+
+2. **GOAL = 11**
+- Breath-first search searches wide (level by level): Order of traversal 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, **11**
+- Depth-limited search *(limit 3)*: searches vertical: Order of traversal 1, 2, 4, 8, 9, 5, 10, **11**
+- Iterative deeping *(limit 3)* :
+    - Limit 0: 1
+    - Limit 1: 1, 2, 3
+    - Limit 2: 1, 2, 4, 5, 3, 6, 7
+    - Limit 3: 1, 2, 4, 8, 9, 5, 10, **11**
+
+3. Bidirectional Search:
+    - Forward branching factor: 2 because each k has two successors
+    - Backward branching factor: 1 because each k has one predecessor
+
+    Therefore bidriectional search can work well. The forward branch has a time complexity of O(2^(d/2)) and the backward O(d/2).
+
+4. *Unfinished*
 
 ### B2. Problem formulation and heuristics
 
@@ -112,4 +136,4 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| Claude | I need to understand the codebase to figure out how to implement the graph version of the depth first search | I used the project feature of claude to understand the codebase a little faster |
