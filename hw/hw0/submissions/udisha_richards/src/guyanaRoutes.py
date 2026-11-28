@@ -85,12 +85,12 @@ class GuyanaRouteProblem(search.SearchProblem):
         self._expanded = 0  # do not change; used for analysis and grading
 
     def getStartState(self):
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.start
+        
 
     def isGoalState(self, state):
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return state == self.goal
+        
 
     def getSuccessors(self, state):
         """
@@ -99,16 +99,35 @@ class GuyanaRouteProblem(search.SearchProblem):
         cost depends on self.costMode.
         """
         self._expanded += 1  # do not change
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        successors = []
+        # For each road leaving 'state' get the neighbour, km and hours 
+        for neighbor, km, hours, isFerry in self.roadMap.roads[state]:
+            if self.costMode == "km":
+                cost = km
+            else:
+                cost = hours
+            successors.append((neighbor, neighbor, cost))
+        return successors
 
     def getCostOfActions(self, actions):
         """
         Total cost of following `actions` (a list of town names) from the start.
         Return 999999 if any step is not a road.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        total = 0
+        current = self.start
+        for nextTown in actions:
+            stepCost = None
+            for neighbor, km, hours, isFerry in self. roadMap.roads.get(current, []):
+                if neighbor == nextTown:
+                    stepCost = km if self.costMode == "km" else hours 
+                    break
+            if stepCost is None:       #no road from current to nextTown
+                return 999999
+            total += stepCost
+            current = nextTown
+        return total
+
 
 
 def straightLineHeuristic(state, problem):
@@ -121,8 +140,17 @@ def straightLineHeuristic(state, problem):
     Think about the fastest any vehicle could possibly travel in this network,
     and justify your choice in your written answers.
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    coords = problem.roadMap.coords
+    c = haversineKm(coords[state], coords[problem.goal])
+    if problem.costMode == "km":
+        return c
+
+    # hours mode: divide by the fastest speed on any road
+    maximumSpeed = max(km/hours
+                       for roadList in problem.roadMap.roads.values()
+                       for (_, km, hours, _) in roadList)
+    
+    return c / maximumSpeed
 
 
 def runExperiment(start, goal, costMode="km"):
@@ -155,8 +183,24 @@ def greedySearch(problem, heuristic):
     Greedy best-first search: always expand the node with the lowest h(n).
     Graph search (keep a set of expanded states).
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    fringe = util.PriorityQueue()
+    start = problem.getStartState()
+    fringe.push((start, []), heuristic(start, problem))
+    expanded = set()
+
+    while not fringe.isEmpty():
+        state, actions = fringe.pop()
+        if state in expanded:
+            continue
+        if problem.isGoalState(state):
+            return actions
+        expanded.add(state)
+        for nextState, action, cost in problem.getSuccessors(state):
+            if nextState not in expanded:
+                fringe.push((nextState, actions + [action]), 
+                            heuristic(nextState, problem))
+
+    return []
 
 
 if __name__ == "__main__":

@@ -175,7 +175,7 @@ def uniformCostSearch(problem: SearchProblem):
                 pq.push((sucessor, newAction, newCost), newCost)
     
     # queue is empty and goal never hit or no solution founf
-    return
+    return []
 
 def nullHeuristic(state, problem=None):
     """
