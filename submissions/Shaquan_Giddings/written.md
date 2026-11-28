@@ -9,7 +9,7 @@
 
 ### B1. State spaces and uninformed search
 
-1.![state_diagram.jpeg](../../../../Downloads/state_diagram.jpeg)
+1.![state_diagram.jpeg](state_diagram.jpeg)
 
 <br>
 <br>
@@ -18,7 +18,7 @@
     DFS limit = 3: 1 -> 2 -> 4 -> 5 -> 3 -> 6 -> 7 <br>
     Iterative Deepening: 1 -> 1 -> 2 -> 3 -> 1 -> 2 -> 4 -> 5 -> 3 -> 6 -> 7 -> 1 -> 2 -> 4 -> 8 -> 9 -> 5 -> 10 -> 11<br>
 
-3. <br>Bidirectional search would solve this problem rather quickly, as the nodes expadning from the start state would join the ones coming from the gol state at around two levels. Whether or not this path is the best path is of no concern to the joining function, but that of a terminating function.<br>The branching factors moving forward are the two child nodes, and each node has one parent node making that the branching factor going backwards.<br><br>
+3. <br>Bidirectional search would solve this problem rather quickly, as the nodes expanding from the start state would join the ones coming from the gol state at around two levels. Whether or not this path is the best path is of no concern to the joining function, but that of a terminating function.<br>The branching factors moving forward are the two child nodes, and each node has one parent node making that the branching factor go backwards.<br><br>
 4. <br>1. writing the goal (g) in binary<br> 2. Remove the leading 1<br>3. Read the remaining bits as actions<br><br>Regarding the value of a good problem formulation, we can see that in trimming unnecessary data the actions needed for an agent to reach its goal becomes much clearer.
 
 ### B2. Problem formulation and heuristics
@@ -29,7 +29,7 @@
    state space: ( n<sup>2</sup> )! / ( n<sup>2</sup> - n ) !<br><br>
 2. Each vehicle has five options (up, down, left, right, still). The branching factor is therefore 5<sup>n</sup><br><br>
 3.  h<sub>i</sub> = |(n - i  1) - x | + |n - y|<br><br>
-4. (a): this is not admissible because the vehicles move in parllel nd n vehicles can cut their distance by 1 in one step.<br><br> (b): this is also not admissible because hopping lets a vehicle cover 2 squares in one step<br><br> (c): this is admissible because when a vehicle moves normally its h<sub>i</sub> is reduced by at most 1, if a vehicle hops it's reduced by at most 2, and each hop needs its own vehicle staying put because at most 1 vehicle can hop over a given vehicle. That staying vehicle reduces its hᵢ by 0.
+4. (a): this is not admissible because the vehicles move in parllel and n vehicles can cut their distance by 1 in one step.<br><br> (b): this is also not admissible because hopping lets a vehicle cover 2 squares in one step<br><br> (c): this is admissible because when a vehicle moves normally its h<sub>i</sub> is reduced by at most 1, if a vehicle hops it's reduced by at most 2, and each hop needs its own vehicle staying put because at most 1 vehicle can hop over a given vehicle. That staying vehicle reduces its hᵢ by 0.
 
 
 ### B3. Proofs about heuristics
@@ -285,6 +285,9 @@ Optimal paths differ for 42/210 town-pairs. Alterations always occur along the h
 For each instance: model and version, exact prompt, full response.
 
 #### Instance 1
+
+
+---
 Below is a road network for Guyana. Each ROAD line is: town A | town B | distance in km | travel time in hours | ferry (yes/no). Roads are two-way. You may ONLY use the roads listed; do not assume any other roads exist.
 
 "this is reused for instances 2 and 3"<br>
@@ -396,6 +399,8 @@ Charity -> Anna Regina -> Parika -> Vreed en Hoop -> Georgetown -> Ogle -> Mahai
 
 Total travel time: 9.52 hours (including ferry travel).
 
+---
+
 #### Instance 2
 
 Question:  What is the shortest route (in km) from Bartica to Kwakwani? Give the names of the towns in order connected by arrows (->) and state the total distance in km. Do not write or produce any code.
@@ -455,9 +460,11 @@ Shortest route:
 
 Bartica -> Parika -> Vreed en Hoop -> Georgetown -> Diamond -> Soesdyke -> Linden -> Kwakwani
 
-Total distance: 498.2 km
+Total distance: 498.2 km<br><br>
 
 
+
+---
 
 #### Instance 3
 
@@ -523,7 +530,7 @@ Soesdyke to Linden: 75.3 km
 
 (Note: This is 0.5 km shorter than the direct Mahaica -> Soesdyke -> Linden route, which totals 144.4 km.)
 
-
+---
 
 #### Instance 4 (8-puzzle)
 
@@ -590,27 +597,29 @@ Blank moves: up, down, right, down, left, up, up
 
 Total moves: 7 
 
+---
+
 #### Instance 5 (8-puzzle)
 
 Solve this 8-puzzle in the fewest move possible
 
-START
--------------
-| 3 |   | 2 |
--------------
-| 4 | 1 | 5 |
--------------
-| 6 | 7 | 8 |
--------------
+**START**
 
-GOAL
--------------
-|   | 1 | 2 |
--------------
-| 3 | 4 | 5 |
--------------
+|   |   |   |
+|:-:|:-:|:-:|
+| 3 |   | 2 |
+| 4 | 1 | 5 |
 | 6 | 7 | 8 |
--------------
+
+
+
+**GOAL**
+
+|   |   |   |
+|:-:|:-:|:-:|
+|   | 1 | 2 |
+| 3 | 4 | 5 |
+| 6 | 7 | 8 |
 
 Give your answer as a comma-separated list of blank moves, like "left, up, right", and return how many moves it is. Do not write or run code.
 

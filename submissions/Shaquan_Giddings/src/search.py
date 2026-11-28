@@ -114,8 +114,6 @@ def depthFirstSearch(problem: SearchProblem):
                 fringe.push((successor[0], node.get("path") + [successor[1]]))
 
 
-
-    util.raiseNotDefined()
     return None
 
 
