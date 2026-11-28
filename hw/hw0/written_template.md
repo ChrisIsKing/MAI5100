@@ -1,7 +1,7 @@
 # HW0 Written Answers
 
-**Name: Omesh Ramlagan**
-**Student ID: 1030001**
+**Name:**
+**Student ID:**
 
 ---
 
