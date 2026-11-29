@@ -128,7 +128,8 @@ For each instance: model and version, exact prompt, full response.
 
 ### D3. Reflection (200–300 words)
 
----
+I will start off by saying I clearly underestimated everything that needed to be done in the assignment and I will do better for HW1.
+The portion of the homework I covered helped me to understand more in depth about the search algoritms. The pacman game was an applicable way to see first hand a real usecase and application for these algorthms.
 
 ## Generative AI Log
 
@@ -138,4 +139,9 @@ List every use of generative AI for this homework, excluding the Part D experime
 |---|---|---|
 | Claude | I need to understand the codebase to figure out how to implement the graph version of the depth first search | I used the project feature of claude to understand the codebase a little faster |
 | Claude | Can you give me an example code for this algorithm: depthFirstSearch | I used the example to give myself a start |
-| | | |
+| Claude | Is this correct. I am assuming it is not because I need to pass in item and priority for the priorityqueue | I asked this question after I wrote my code for UCS and I gave it to the GenAI to review.|
+| Claude | Can you give me an algorithm for A* search. No code just the algorithm | I asked for the pseudocode and wrote the code |
+| Claude | Review my code | I gave the GenAI my written code for A* search and asked it to review |
+| Claude | I need to implement the CornersProblem in searchAgents.py. Give me pseudocode of what needs to be done | I asked for the pseudocode and wrote the code |
+| Claude | I need to implement the cornersHeuristic in searchAgents.py. Can you give me the pseudocode of how to do this using the manhattan distance approach | I asked for the pseudocode and wrote the code |
+| Claude | I have to implement the foodHeuristic in searchAgents.py - provide the pseudocode | I asked for the pseudocode and wrote the code |
