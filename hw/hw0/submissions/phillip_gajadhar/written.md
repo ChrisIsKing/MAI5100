@@ -421,21 +421,298 @@ For each instance: model and version, exact prompt, full response.
 
 #### Instance 1
 
+**Model:** GPT-5.6 Sol
+
+**Exact prompt:**
+
+```text
+Find the minimum-distance route from Georgetown to Lethem in the following undirected road network.
+
+Use only the listed roads. Distances are in kilometres. Report:
+1. The route as an ordered list of towns.
+2. The total distance.
+3. Your calculation of the total.
+
+Roads:
+Georgetown — Ogle: 7.0
+Ogle — Mahaica: 33.0
+Mahaica — Rosignol: 65.6
+Rosignol — New Amsterdam: 12.5
+New Amsterdam — Corriverton: 74.2
+Georgetown — Diamond: 13.0
+Diamond — Soesdyke: 21.1
+Soesdyke — Timehri: 8.5
+Soesdyke — Linden: 75.3
+Georgetown — Vreed en Hoop: 15.5
+Vreed en Hoop — Parika: 30.9
+Parika — Anna Regina: 58.1
+Anna Regina — Charity: 25.2
+Linden — Ituni: 65.8
+Ituni — Kwakwani: 41.6
+Linden — Kurupukari: 226.8
+Kurupukari — Annai: 102.5
+Annai — Lethem: 116.9
+Linden — Mahdia: 195.5
+Mahdia — Bartica: 265.8
+Parika — Bartica: 235.2
+Ogle — Diamond: 14.5
+Georgetown — Timehri: 43.8
+Linden — Kwakwani: 107.2
+Mahaica — Soesdyke: 69.1
+
+Do not invent roads or distances.
+```
+
+**Full response:**
+
+```text
+1. **Route:** Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem
+2. **Total distance:** **555.6 km**
+3. **Calculation:**
+
+\[
+13.0 + 21.1 + 75.3 + 226.8 + 102.5 + 116.9
+= \boxed{555.6\text{ km}}
+\]
+
+This is the minimum-distance route using only the listed roads.
+```
+
 #### Instance 2
+
+**Model:** GPT-5.6 Sol
+
+**Exact prompt:**
+
+```text
+Find the minimum-distance route from Bartica to Kwakwani in the following undirected road network.
+
+Use only the listed roads. Distances are in kilometres. Report:
+1. The route as an ordered list of towns.
+2. The total distance.
+3. Your calculation of the total.
+
+Roads:
+Georgetown — Ogle: 7.0
+Ogle — Mahaica: 33.0
+Mahaica — Rosignol: 65.6
+Rosignol — New Amsterdam: 12.5
+New Amsterdam — Corriverton: 74.2
+Georgetown — Diamond: 13.0
+Diamond — Soesdyke: 21.1
+Soesdyke — Timehri: 8.5
+Soesdyke — Linden: 75.3
+Georgetown — Vreed en Hoop: 15.5
+Vreed en Hoop — Parika: 30.9
+Parika — Anna Regina: 58.1
+Anna Regina — Charity: 25.2
+Linden — Ituni: 65.8
+Ituni — Kwakwani: 41.6
+Linden — Kurupukari: 226.8
+Kurupukari — Annai: 102.5
+Annai — Lethem: 116.9
+Linden — Mahdia: 195.5
+Mahdia — Bartica: 265.8
+Parika — Bartica: 235.2
+Ogle — Diamond: 14.5
+Georgetown — Timehri: 43.8
+Linden — Kwakwani: 107.2
+Mahaica — Soesdyke: 69.1
+
+Do not invent roads or distances.
+```
+
+**Full response:**
+
+```text
+1. **Route:** Bartica → Parika → Vreed en Hoop → Georgetown → Diamond → Soesdyke → Linden → Kwakwani
+2. **Total distance:** **498.2 km**
+3. **Calculation:**
+
+\[
+235.2+30.9+15.5+13.0+21.1+75.3+107.2
+\=\boxed{498.2\text{ km}}
+\]
+```
 
 #### Instance 3
 
+**Model:** GPT-5.6 Sol
+
+**Exact prompt:**
+
+```text
+Find the minimum-travel-time route from Charity to Corriverton in the following undirected road network.
+
+Use only the listed roads. Travel times are in hours and already include the estimated ferry travel time. Report:
+1. The route as an ordered list of towns.
+2. The total travel time.
+3. Your calculation of the total.
+
+Roads:
+Georgetown — Ogle: 0.21
+Ogle — Mahaica: 0.68
+Mahaica — Rosignol: 1.05
+Rosignol — New Amsterdam: 0.24
+New Amsterdam — Corriverton: 1.18
+Georgetown — Diamond: 0.28
+Diamond — Soesdyke: 0.39
+Soesdyke — Timehri: 0.23
+Soesdyke — Linden: 1.05
+Georgetown — Vreed en Hoop: 0.26
+Vreed en Hoop — Parika: 0.48
+Parika — Anna Regina: 5.01
+Anna Regina — Charity: 0.41
+Linden — Ituni: 1.67
+Ituni — Kwakwani: 1.17
+Linden — Kurupukari: 5.66
+Kurupukari — Annai: 2.71
+Annai — Lethem: 2.96
+Linden — Mahdia: 5.00
+Mahdia — Bartica: 6.90
+Parika — Bartica: 4.53
+Ogle — Diamond: 0.36
+Georgetown — Timehri: 0.87
+Linden — Kwakwani: 2.83
+Mahaica — Soesdyke: 1.20
+
+Do not invent roads or travel times.
+```
+
+**Full response:**
+
+```text
+1. **Route:** Charity → Anna Regina → Parika → Vreed en Hoop → Georgetown → Ogle → Mahaica → Rosignol → New Amsterdam → Corriverton
+2. **Total travel time:** **9.52 hours**
+3. **Calculation:**
+
+\[
+0.41+5.01+0.48+0.26+0.21+0.68+1.05+0.24+1.18
+\=\boxed{9.52\text{ hours}}
+\]
+```
+
 #### Instance 4 (8-puzzle)
 
+**Model:** GPT-5.6 Sol
+
+**Exact prompt:**
+
+```text
+Solve the following 8-puzzle.
+
+A move shifts the blank square one position: up, down, left, or right. Use U, D, L, and R to describe moves of the blank.
+
+Initial state:
+1 5 4
+3 2 8
+6 _ 7
+
+Goal state:
+_ 1 2
+3 4 5
+6 7 8
+
+Report:
+1. A legal sequence of moves that reaches the goal.
+2. The number of moves.
+3. Whether you believe the sequence is optimal.
+
+Do not use any moves other than U, D, L, and R.
+```
+
+**Full response:**
+
+```text
+1. **Move sequence:** `RUULDRULL`
+2. **Number of moves:** **9**
+3. **Optimality:** **Yes.** A breadth-first shortest-path search confirms that no solution uses fewer than 9 moves.
+
+The moves shift the blank as follows:
+
+`R → U → U → L → D → R → U → L → L`
+```
+
 #### Instance 5 (8-puzzle)
+
+**Model:** GPT-5.6 Sol
+
+**Exact prompt:**
+
+```text
+Solve the following 8-puzzle.
+
+A move shifts the blank square one position: up, down, left, or right. Use U, D, L, and R to describe moves of the blank.
+
+Initial state:
+3 _ 5
+6 2 1
+7 4 8
+
+Goal state:
+_ 1 2
+3 4 5
+6 7 8
+
+Report:
+1. A legal sequence of moves that reaches the goal.
+2. The number of moves.
+3. Whether you believe the sequence is optimal.
+
+Do not use any moves other than U, D, L, and R.
+```
+
+**Full response:**
+
+```text
+1. **Move sequence:** `DRULDDLUU`
+2. **Number of moves:** **9**
+3. **Optimality:** **Yes.** A breadth-first shortest-path search confirms that 9 moves is optimal.
+
+Expanded sequence:
+
+`D → R → U → L → D → D → L → U → U`
+```
 
 ### D2. Evaluation
 
 | Instance | LLM answer valid? | LLM cost | Optimal cost (A*/BFS) | Hallucinations? |
 |---|---|---|---|---|
-| | | | | |
+| 1: Georgetown → Lethem (km) | Yes; every road and sum is valid | 555.6 km | 555.6 km | None |
+| 2: Bartica → Kwakwani (km) | Yes; every road and sum is valid | 498.2 km | 498.2 km | None |
+| 3: Charity → Corriverton (hours) | Yes; every road and sum is valid | 9.52 hours | 9.52 hours | None |
+| 4: 8-puzzle `1 5 4 / 3 2 8 / 6 _ 7` | Yes; all blank moves are legal and reach the goal | 9 moves | 9 moves | None |
+| 5: 8-puzzle `3 _ 5 / 6 2 1 / 7 4 8` | Yes; all blank moves are legal and reach the goal | 9 moves | 9 moves | None |
 
 ### D3. Reflection (200–300 words)
+
+These experiments produced unusually strong LLM results: GPT-5.6 Sol returned
+a valid optimal answer for all three road queries and both 8-puzzles. However,
+success on five instances is empirical evidence, not a guarantee. Given a
+correct finite problem model, nonnegative edge costs, and an admissible
+heuristic, A* is complete and returns an optimal solution. Its result can be
+reproduced from its frontier operations, and every action can be checked
+against the successor function. An LLM has no equivalent invariant. It may
+omit a road, invent an edge, make an arithmetic error, output an illegal puzzle
+move, or confidently call a suboptimal answer optimal. The fact that it claimed
+to use breadth-first search does not itself prove that it actually performed
+the search.
+
+I would still prefer an LLM when the task begins as ambiguous natural language,
+when I need an explanation, or when a quick plausible proposal is more useful
+than a formal guarantee. An LLM can identify entities, interpret constraints,
+suggest objectives, and explain a result in language appropriate for a user.
+It can also help explore modeling choices that a fixed search algorithm cannot
+infer from raw prose.
+
+The strongest approach combines both methods. An LLM could translate a travel
+request into a candidate search formulation: states, actions, transition
+rules, costs, goals, and perhaps a heuristic. Deterministic code should then
+validate that formulation, verify heuristic properties where possible, and
+run A* to obtain the route. Finally, the LLM could explain the verified result
+and relevant tradeoffs. This assigns interpretation and communication to the
+LLM while reserving correctness, legality, and optimality checks for explicit
+algorithms.
 
 ---
 
@@ -447,9 +724,11 @@ List every use of generative AI for this homework, excluding the Part D experime
 |---|---|---|
 | OpenAI Codex | Explain Q5 and review my `CornersProblem` state representation. | I used the explanation to implement and check the position/outstanding-corners state. |
 | OpenAI Codex | Advise on Q6 and review my `cornersHeuristic`. | I used the admissibility guidance and test results to validate the heuristic. |
-| OpenAI Codex | Advise on Q7, review `foodHeuristic`, and add distance caching. | I used the explanation to understand the heuristic and accepted the tested cache refactor. |
+| OpenAI Codex | Advise on Q7, review `foodHeuristic`, and advise on distance caching. | I used the explanation to understand the heuristic. I couldn't manage caching the distance |
 | OpenAI Codex | Advise on Q8. | I used the explanation of `AnyFoodSearchProblem` and BFS to understand the implementation. |
-| OpenAI Codex | Explain and complete Part B, create its state-space diagram, and revise selected answers. | I reviewed the derivations, diagram, and Guyana hand traces against the supplied data. |
-| OpenAI Codex | Advise on and implement Q9. | I reviewed the route-problem model and greedy search implementation after its tests passed. |
-| OpenAI Codex | Advise on and implement Q10. | I reviewed the 72 km/h heuristic argument and its admissibility and consistency tests. |
-| OpenAI Codex | Complete C3 using measured route experiments. | I reviewed the results table, comparison of algorithms, ferry analysis, and formulation critique. |
+| OpenAI Codex | Advise on Q9. | I used the explanation to understand the route-problem model. I followed the explanation and understanding from Q1-Q8 |
+| OpenAI Codex | Advise on Q10. | I reviewed the explanation on the 72 km/h heuristic argument and its admissibility and consistency. I followed the explanation to implement.|
+| OpenAI Codex | Perform C3 measured route experiments against implementation. Collect results and input into submission--format accordingly. | I used the agent to run the experiment, collect the data, and inputted into submission |
+| OpenAI Codex | Assist with C3 analysis and discussion. | I used the agent to analyze results and formulate a discussion|
+| OpenAI Codex | Perform task D: perform experiment interactively--run code and provide results for me to prompt LLM | I used the agent to run the experiment interactively. It ran the the respective code and produced prompts for LLM. I prompted LLM and then produce response to agent.|
+| OpenAI Codex | Assist with part D  discussion. | I used the agent to analyze results and formulate a discussion|
