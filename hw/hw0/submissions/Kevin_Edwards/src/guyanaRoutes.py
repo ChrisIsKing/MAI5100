@@ -86,11 +86,11 @@ class GuyanaRouteProblem(search.SearchProblem):
 
     def getStartState(self):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.start
 
     def isGoalState(self, state):
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return state == self.goal
 
     def getSuccessors(self, state):
         """
@@ -100,7 +100,11 @@ class GuyanaRouteProblem(search.SearchProblem):
         """
         self._expanded += 1  # do not change
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        successors = []
+        for nb, km, hours, is_ferry in self.roadMap.roads.get(state, []):
+            cost = km if self.costMode == "km" else hours
+            successors.append((nb, nb, cost))
+        return successors
 
     def getCostOfActions(self, actions):
         """
@@ -108,7 +112,19 @@ class GuyanaRouteProblem(search.SearchProblem):
         Return 999999 if any step is not a road.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        current = self.start
+        total_cost = 0.0
+        for action in actions:
+            road_found = False
+            for nb, km, hours, is_ferry in self.roadMap.roads.get(current, []):
+                if nb == action:
+                    total_cost += km if self.costMode == "km" else hours
+                    current = action
+                    road_found = True
+                    break
+            if not road_found:
+                return 999999
+        return total_cost
 
 
 def straightLineHeuristic(state, problem):
@@ -122,7 +138,16 @@ def straightLineHeuristic(state, problem):
     and justify your choice in your written answers.
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    coord1 = problem.roadMap.coords[state]
+    coord2 = problem.roadMap.coords[problem.goal]
+    dist_km = haversineKm(coord1, coord2)
+    if problem.costMode == "km":
+        return dist_km
+    else:
+        # Maximum speed across any road segment in the network is ~71.71 km/h (Soesdyke to Linden).
+        # Dividing straight-line km by an upper-bound speed (80.0 km/h) yields an admissible & consistent time estimate.
+        max_speed_kmh = 80.0
+        return dist_km / max_speed_kmh
 
 
 def runExperiment(start, goal, costMode="km"):
@@ -156,7 +181,25 @@ def greedySearch(problem, heuristic):
     Graph search (keep a set of expanded states).
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    fringe = util.PriorityQueue()
+    visited = set()
+    start_state = problem.getStartState()
+    fringe.push((start_state, []), heuristic(start_state, problem))
+
+    while not fringe.isEmpty():
+        state, actions = fringe.pop()
+
+        if problem.isGoalState(state):
+            return actions
+
+        if state not in visited:
+            visited.add(state)
+            for next_state, action, cost in problem.getSuccessors(state):
+                if next_state not in visited:
+                    priority = heuristic(next_state, problem)
+                    fringe.push((next_state, actions + [action]), priority)
+
+    return []
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 
 ### B1. State spaces and uninformed search
 
-1.
+1.![alt text](B1q1-1.jpg)
 2.BFS: 1->2->3->4->5->6->7->8->9->10->11 , DFS limit3: 1->2->4->8->9->5->10->11,  
   iterative deepening search:limit 0: 1
   limit 1: 1->2->3
@@ -27,8 +27,8 @@
 
 ### B3. Proofs about heuristics
 
-1.See drawing attached
-2.See drawing attached
+1.![alt text](B3q1-1.jpg)
+2.![alt text](B3q2-1.jpg)
 3. Will come back to this
 
 ### B4. Hand trace: Bartica to Ituni
@@ -136,42 +136,152 @@ Explain the speed you divide by and why it guarantees admissibility:
 
 | Start → Goal | Mode | Algorithm | Cost | Expanded | ms | Route |
 |---|---|---|---|---|---|---|
-| | | BFS | | | | |
-| | | DFS | | | | |
-| | | UCS | | | | |
-| | | Greedy | | | | |
-| | | A* | | | | |
+#### **KM**
+
+|Georgetown | Lethem| BFS | 555.6| 20| 0.02| Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem	|
+
+| Georgetown | Lethem| DFS | 573.8| 200.01| Georgetown → Timehri → Soesdyke → Linden → Kurupukari → Annai → Lethem| 
+
+| Georgetown| Lethem| UCS | 555.6	| 20| 0.17| Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem|
+
+| Georgetown | Lethem| Greedy | 573.8| 6| 0.02| Georgetown → Timehri → Soesdyke → Linden → Kurupukari → Annai → Lethem|
+
+| Georgetown| Lethem| A* | 555.6| 16| 0.03| Georgetown → Diamond → Soesdyke → Linden → Kurupukari → Annai → Lethem|
+
+#### **Hours**
+
+|Charity | Corriverton| BFS | 9.5| 20| 0.02| Charity -> Anna Regina -> Parika -> Vreed en Hoop -> Georgetown -> Ogle -> Mahaica -> Rosignol -> New Amsterdam -> Corriverton|
+
+|Charity | Corriverton| DFS | 26.6| 15| 0.01| Charity -> Anna Regina -> Parika -> Bartica -> Mahdia -> Linden -> Soesdyke -> Mahaica -> Rosignol -> New Amsterdam -> Corriverton|
+
+|Charity | Corriverton| UCS | 9.5| 13| 0.02| Charity -> Anna Regina -> Parika -> Vreed en Hoop -> Georgetown -> Ogle -> Mahaica -> Rosignol -> New Amsterdam -> Corriverton|
+
+|Charity | Corriverton| Greedy | 10.9| 10| 0.03| Charity -> Anna Regina -> Parika -> Vreed en Hoop -> Georgetown -> Timehri -> Soesdyke -> Mahaica -> Rosignol -> New Amsterdam -> Corriverton|
+
+|Charity | Corriverton| A* | 9.5| 13| 0.03| Charity -> Anna Regina -> Parika -> Vreed en Hoop -> Georgetown -> Ogle -> Mahaica -> Rosignol -> New Amsterdam -> Corriverton|
 
 ### C3.2 Analysis
+UCS, A*  and BFS were optimal in the paths charity-> Corriverton and Georgetown -> Lethem, as they are all finding the same paths and costs.  Greedy search failed because it did not return the optimal cost, as it is a heuristic search algorithm followed the the path with the smallest heuristic value and did not account for the cost of the path already travelled . A* heuristic reduced the expansions by 4 in the georgetown to lethem path.
 
 ### C3.3 Formulation critique
-
----
+If we were to add ferry sechduleas waiting times at some towns instead of just N state(town) we would have N*T (town*time).
 
 ## Part D: Search vs. LLMs
 
 ### D1. Transcripts
 
 For each instance: model and version, exact prompt, full response.
+Model Gemini
+Version:3.8 Flash
+Prompt:1.You are given a road network represented by the following road segments in guyana_roads.txt. Find the most optimal path from 1.bartica to ituni ,2. georgetown to lethem,3 Charity to Corriverton. Return the start->goal, cost and route.  2. complete the following 8 puzzle games  and return the amount of moves used to aquire the goal , puzzle 1 | 1 |   | 2 |
+-------------
+| 3 | 8 | 4 |
+-------------
+| 6 | 7 | 5 | .  puzzle 2 | 1 | 4 | 2 |
+-------------
+|   | 3 | 5 |
+-------------
+| 6 | 7 | 8 |
+
 
 #### Instance 1
+1. Bartica →→ Ituni
+Start →→ Goal: Bartica -> Ituni
+Optimal Cost:
+Distance: 456.8 km
+Travel Time: 8.66 hours
+Route:
+Bartica→Parika→Vreed en Hoop→Georgetown→Diamond→Soesdyke→Linden→Ituni
+Step Breakdown:
+Bartica →→ Parika: 235.2 km, 4.53hrs
+Parika →→ Vreed en Hoop: 30.9km, 0.48hrs
+Vreed en Hoop →→ Georgetown: 15.5km, 0.26hrs
+Georgetown →→ Diamond: 13.0km, 0.28hrs
+Diamond →→ Soesdyke: 21.1km,0.39hrs
+Soesdyke →→ Linden: 75.3km, 1.05hrs
+Linden →→ Ituni: 65.8km, 1.67hrs
 
 #### Instance 2
+2. Georgetown → Lethem
+Start →→ Goal: Georgetown -> Lethem
+Optimal Cost:
+Distance: 555.6 km
+Travel Time: 13.05 hours
+Route:
+Georgetown→Diamond→Soesdyke→Linden→Kurupukari→Annai→Lethem
+Step Breakdown:
+Georgetown →→ Diamond: 13.0km, 0.28hrs
+Diamond →Soesdyke: 21.1km, 0.39hrs
+Soesdyke →Linden: 75.3km, 1.05hrs
+Linden →Kurupukari: 226.8km, 5.66hrs
+Kurupukari →Annai: 102.5km, 2.71hrs
+Annai → Lethem: 116.9km, 2.96hrs
 
 #### Instance 3
+3. Charity →Corriverton
+Start → Goal: Charity -> Corriverton
+Optimal Cost:
+Distance: 322.0 km
+Travel Time: 9.52 hours
+Route:
+Charity→Anna Regina→Parika→Vreed en Hoop→Georgetown→Ogle→Mahaica→Rosignol→New Amsterdam→Corriverton
+Step Breakdown:
+Charity →Anna Regina: 25.2km, 0.41hrs
+Anna Regina → Parika: 58.1km, 5.01hrs
+Parika →Vreed en Hoop: 30.9km, 0.48hrs
+Vreed en Hoop → Georgetown: 15.5km, 0.26hrs
+Georgetown →Ogle: 7.0km, 0.21hrs
+Ogle →Mahaica: 33.0km, 0.68hrs
+Mahaica → Rosignol: 65.6km, 1.05hrs
+Rosignol → New Amsterdam: 12.5km, 0.24hrs
+New Amsterdam → Corriverton: 74.2km, 1.18hrs
 
 #### Instance 4 (8-puzzle)
+In the project codebase (eightpuzzle.py), the goal state is defined with the blank tile at the top-left:
+-------------
+|   | 1 | 2 |
+-------------
+| 3 | 4 | 5 |
+-------------
+| 6 | 7 | 8 |
+Actions below represent the movement of the blank space as defined in eightpuzzle.py)
+puzzle 1
+-------------
+| 1 |   | 2 |
+-------------
+| 3 | 8 | 4 |
+-------------
+| 6 | 7 | 5 | 
 
+Optimal Number of Moves: 11 moves
+Sequence of Blank Moves:
+['left', 'down', 'down', 'right', 'up', 'right', 'down', 'left', 'left', 'up', 'up']
+(Equivalent numbered tiles slid into the blank: 1, 3, 6, 7, 8, 4, 5, 8, 7, 6, 3)
 #### Instance 5 (8-puzzle)
+Puzzle 2
+-------------
+| 1 | 4 | 2 |
+-------------
+|   | 3 | 5 |
+-------------
+| 6 | 7 | 8 |
 
+Optimal Number of Moves: 3 moves
+Sequence of Blank Moves:
+['right', 'up', 'left']
+(Equivalent numbered tiles slid into the blank: 3, 4, 1)
 ### D2. Evaluation
 
 | Instance | LLM answer valid? | LLM cost | Optimal cost (A*/BFS) | Hallucinations? |
 |---|---|---|---|---|
-| | | | | |
+| 1| yes| 456.8km| 456.8km| none|
+  2| yes| 555.6km| 555.6km| none|
+  3| yes| 9.52 h| 49.52 h| none|
+  4| yes| 11 moves| 11 moves| none|
+  5| yes| 3 moves| 3 moves| none|
 
 ### D3. Reflection (200–300 words)
-
+An algorithm like A* will always find the optimal solution under the right conditions. Once the heuristics are admissible and the graph is finite with non negative cost. In every instance of its use here in the assignment, A* returned the optimal path. The LLM worked really well, returning the same opitmal path as the A* search. LLM however, have been known to hallucinate, and may not always return the optimal path. LLM do however provide the simplicity of communication in plain text language where the search algortihms would require coding. LLMs would probably prove more useful in vaguely defined problems where the search space is not well defined. The LLM can suggest  an outline of the problem. In cases where the problem is fully defined , search algorithms are probably the better choice. The two approaches could work together. An LLM could translate the user's request into a proposed search algorithm , with states and transitions defined. This could be particularly useful for complex problems where the user may not be familiar with search algorithms. It could also be used to generate multiple search algorithms for the same problem, allowing the user to choose the best one. Then the user can apply their search algorithm to the problem.
 ---
 
 ## Generative AI Log
@@ -180,4 +290,5 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| chatpgt|I explaned the diffrent search algorithms , DFS,BFS,UCS,A* and asked to translate the pseudo code to python code  and asked it to help me understand the code |I used the generated code for the algorithms |
+I also used chatgpt to explain some of the problems to me, since i could not comprehend what a few of the questions were actually asking
