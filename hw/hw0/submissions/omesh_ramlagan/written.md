@@ -82,6 +82,20 @@ Why A* expanded fewer (or not fewer) nodes than UCS:
 Paste the final lines of `python autograder.py --no-graphics`:
 
 ```
+Provisional grades
+==================
+Question q1: 3/3
+Question q2: 3/3
+Question q3: 3/3
+Question q4: 3/3
+Question q5: 3/3
+Question q6: 3/3
+Question q7: 5/4
+Question q8: 3/3
+Question q9: 0/4
+Question q10: 0/4
+------------------
+Total: 26/33
 ```
 
 ### Heuristic for the "hours" cost mode
@@ -128,8 +142,8 @@ For each instance: model and version, exact prompt, full response.
 
 ### D3. Reflection (200–300 words)
 
-I will start off by saying I clearly underestimated everything that needed to be done in the assignment and I will do better for HW1.
-The portion of the homework I covered helped me to understand more in depth about the search algoritms. The pacman game was an applicable way to see first hand a real usecase and application for these algorthms.
+I will start off by saying I had a late start to the assignment and I will do better for HW1.
+The portion of the homework I covered helped me to understand more in depth about the search algoritms. The pacman game was an applicable way to see first hand a real usecase and application for these algorthms. It was interesting the see the different paths of pacman based on the algorithm and/or heuristic selected.
 
 ## Generative AI Log
 
