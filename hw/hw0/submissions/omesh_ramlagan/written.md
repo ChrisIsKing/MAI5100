@@ -137,3 +137,5 @@ List every use of generative AI for this homework, excluding the Part D experime
 | Tool | What I asked | How I used the answer |
 |---|---|---|
 | Claude | I need to understand the codebase to figure out how to implement the graph version of the depth first search | I used the project feature of claude to understand the codebase a little faster |
+| Claude | Can you give me an example code for this algorithm: depthFirstSearch | I used the example to give myself a start |
+| | | |
