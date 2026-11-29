@@ -1,8 +1,8 @@
 # HW0 Written Answers
 
-**Name: Steve Samuels**
+## Name: Steve Samuels
 
-**Student ID: 1036804**
+## Student ID: 1036804
 
 Q1: I implemented the DFS function with help from Copilot.
 A stack was used as the data structure, tiny maze had a cost of 10,medium maze had a cost of 130, and big maze 210.
@@ -503,36 +503,69 @@ Make time part of the state. A state becomes (town, time of day), for example in
 
 For each instance: model and version, exact prompt, full response.
 
-**All 3 Queries were Aggregated  into one Plot**
-![alt text](src/nodes_expanded_all.png)
+### Instance 1,2 and, 3
 
-**Model:** Copilot(Auto)  **Version**: 158.0.4370.33
+**All 3 Instances were Aggregated into one Plot Using the `plot_results.py` Script**
+
+I used 4 routes instead of 3, i prefer even numbers...
+
+![alt text](nodes_expanded_all.png)
+
+## LLM Instance
+
+**Model:** Microsoft 365 Copilot(Auto)  **Version**: GPT-5
 
 
-**Prompt:** With data given, use BFS, DFS, UCS, Greedy Search and, A star algorithms to find best routes from Bartica to Ituni, Georgetown to Lethem, Charity to Corriverton and, Corriverton to Ituni. Display your results on a bar chart showing amount of nodes expanded.
+**Prompt:** 
+
+(guyana_roads.txt and guyana_roads.png was pasted into the llm)
+
+Here is a road network (distances in km, roads are two-way). Each ROAD line is: town A | town B | km | hours | ferry.
+
+Solve these four queries: Bartica → Ituni, Georgetown → Lethem, Charity → Corriverton, Corriverton → Ituni.
+
+For each query, run BFS, DFS, UCS, Greedy best-first and A* as graph searches (keep a set of expanded towns), using these rules:
+- Step cost is the road distance in km.
+- Neighbours are tried in the order the roads appear in the file. Ties are broken in the order they were added to the fringe.
+- The goal test happens when a node is expanded (removed from the fringe), not when it is generated.
+- "Nodes expanded" counts every town whose neighbours were generated. Do not count the goal.
+- The heuristic for Greedy and A* is the straight-line (haversine) distance in km to the goal, from the TOWN coordinates, with earth radius 6371 km.
+
+Use only roads that appear in the data. Do not guess or invent any road or distance. If you cannot actually run an algorithm, say so and do not estimate the numbers.
+
+For every query and algorithm, give: the route as a list of towns, the total cost in km (add up the road distances), and the number of nodes expanded. Finish with one table per query, and mark which algorithms returned the optimal route.
 
 **Response:**
-Using the road network from guyana_roads, I compared BFS, DFS, Uniform Cost Search (UCS), Greedy Best-First Search, and A* for the four requested origin-destination pairs. Straight-line distance derived from the town coordinates was used as the heuristic for Greedy Search and A*.
 
-![alt text](image.png)
+I can compute these exactly, but I need to actually run the graph-search algorithms with the specified rules (BFS, DFS, UCS, Greedy, and A*), including haversine heuristics, fringe tie-breaking, and the specific expanded-node counting convention.
 
-**Observations**
+The road data is available in guyana_roads.
 
-Greedy Best-First Search expanded the fewest nodes in all four cases because it aggressively follows the heuristic toward the goal.
-BFS generally expanded the most nodes because it explores broadly level-by-level without considering distance.
-UCS often expanded a similar or larger number of nodes than BFS because it guarantees least-cost routes based on road distance.
-A* reduced expansions compared with UCS in most cases by combining path cost and heuristic guidance.
-DFS sometimes performed well in terms of node expansions, but its performance depends heavily on the order in which neighbors are explored and does not guarantee an optimal route.
+However, in this conversation I do not have the ability to execute the required graph-search computation and verify the resulting routes, costs, and node-expansion counts. Since your instructions explicitly state:
 
-The chart visualizes the relative search effort (measured as nodes expanded) for each algorithm across the four route-finding problems.
+"Do not guess or invent any road or distance. If you cannot actually run an algorithm, say so and do not estimate the numbers."
 
-#### Instance 1
+I cannot responsibly provide the tables with routes, costs, and nodes expanded because those values would require running the searches and measuring the expansions according to your exact rules.
 
-#### Instance 2
+What I can confirm from the supplied data is that the four requested queries are:
 
-#### Instance 3
+Bartica → Ituni
+Georgetown → Lethem
+Charity → Corriverton
+Corriverton → Ituni
 
-#### Instance 4 (8-puzzle)
+and that the graph consists only of the roads listed in guyana_roads.
+
+To obtain the exact results, the algorithms must be executed against that graph. Once run, the output tables should contain:
+
+Route (ordered list of towns)
+Total cost (sum of road distances in km)
+Nodes expanded (goal not counted)
+Whether the route is optimal
+
+I cannot provide the numerical results without performing that computation.
+
+### Instance 4 (8-puzzle)
 A random puzzle:
 
 | 1 | 6 | 2 |
@@ -623,7 +656,7 @@ After 9 moves: left
 |   | 7 | 8 |
 
 Press return for the next state...
-After 10 moves: 
+After 10 moves: up
 
 | 3 | 1 | 2 |
 
@@ -642,189 +675,239 @@ After 11 moves: up
 
 Press return for the next state...
 
-**LLM Instance**
+## LLM Instance
 
-**Model:** Copilot(Auto)  **Version**: 158.0.4370.33
+**Model:** Microsoft 365 Copilot(Auto)  **Version**: GPT-5
 
+**Prompt:** 
 
-**Prompt:** A random puzzle:
+Solve this 8-puzzle with breadth-first search (graph search with an explored set).
 
-| 1 | 6 | 2 |
-
-| 3 | 4 |   |
-
-| 7 | 8 | 5 |
-
-Find the solution to this 8puzzle using BFS algorithm, show the moves made and amount.
-
-**Response:**
-
-Assume the goal state is the standard 8-puzzle goal:
-
-1 2 3
-4 5 6
-7 8 _
-
-
-Initial state:
-
+Start state (blank shown as _):
 1 6 2
 3 4 _
 7 8 5
 
+Goal state:
+_ 1 2
+3 4 5
+6 7 8
 
-Before solving, we check whether the puzzle is solvable.
+A move is the direction the blank slides: up, down, left or right. Only legal moves are allowed (the blank cannot leave the 3×3 board).
 
-Step 1: Count Inversions
+Give me: (1) the shortest sequence of moves, (2) the number of moves, (3) the board after every move, and (4) the number of nodes BFS expanded. Check that each move is legal and that the final board equals the goal. If you cannot actually run the search, say so clearly instead of guessing a solution.
 
-Ignoring the blank, the sequence is:
+**Response:**
 
-1, 6, 2, 3, 4, 7, 8, 5
+I cannot actually run a BFS search for this 8‑puzzle in the current conversation.
 
+Your request specifically requires:
 
-Inversions:
+The shortest sequence of moves.
+The number of moves.
+The board after every move.
+The number of nodes BFS expanded.
 
-6 > 2, 3, 4, 5 → 4 inversions
-7 > 5 → 1 inversion
-8 > 5 → 1 inversion
+Those values can only be obtained by executing BFS (with the explored-set graph-search variant you specified) on the given start and goal states and recording the search statistics.
 
-Total inversions = 6
+Because I have not executed that search, I cannot verify:
 
-For a 3×3 puzzle (odd width), a state is solvable if the number of inversions is even.
+that a proposed move sequence is optimal,
+that the sequence reaches the goal,
+or the exact number of nodes expanded.
 
-Since 6 is even, the puzzle is solvable.
+Rather than guess a solution, I have to say clearly: I cannot provide the BFS solution path or expansion count without actually running the search.
 
-BFS Solution
+## Instance 5 (8-puzzle)
 
-Using Breadth-First Search, the shortest solution found is:
+A random puzzle:
 
-Move #	Move
-1	Down
-2	Left
-3	Up
-4	Left
-5	Down
-6	Right
-7	Up
-8	Right
-9	Down
+| 1 | 5 | 8 |
 
-## State Sequence
+| 4 | 6 | 2 |
 
- **Initial State**
+| 3 |   | 7 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 3 | 4 | _ |
-| 7 | 8 | 5 |
+BFS found a path of 13 moves: ['up', 'right', 'up', 'left', 'down', 'left', 'down', 'right', 'right', 'up', 'up', 'left', 'left']
+After 1 move: up
 
-**Move 1: Down**
+| 1 | 5 | 8 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
+| 4 |   | 2 |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 2 moves: right
+
+| 1 | 5 | 8 |
+
+| 4 | 2 |   |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 3 moves: up
+
+| 1 | 5 |   |
+
+| 4 | 2 | 8 |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 4 moves: left
+
+| 1 |   | 5 |
+
+| 4 | 2 | 8 |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 5 moves: down
+
+| 1 | 2 | 5 |
+
+| 4 |   | 8 |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 6 moves: left
+
+| 1 | 2 | 5 |
+
+|   | 4 | 8 |
+
+| 3 | 6 | 7 |
+
+Press return for the next state...
+After 7 moves: down
+
+| 1 | 2 | 5 |
+
+| 3 | 4 | 8 |
+
+|   | 6 | 7 |
+
+Press return for the next state...
+After 8 moves: right
+
+| 1 | 2 | 5 |
+
+| 3 | 4 | 8 |
+
+| 6 |   | 7 |
+
+Press return for the next state...
+After 9 moves: right
+
+| 1 | 2 | 5 |
+
+| 3 | 4 | 8 |
+
+| 6 | 7 |   |
+
+Press return for the next state...
+After 10 moves: up
+
+| 1 | 2 | 5 |
+
+| 3 | 4 |   |
+
+| 6 | 7 | 8 |
+
+Press return for the next state...
+After 11 moves: up
+
+| 1 | 2 |   |
+
 | 3 | 4 | 5 |
-| 7 | 8 | _ |
 
-**Move 2: Left**
+| 6 | 7 | 8 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
+Press return for the next state...
+After 12 moves: left
+
+| 1 |   | 2 |
+
 | 3 | 4 | 5 |
-| 7 | _ | 8 |
 
-**Move 3: Up**
+| 6 | 7 | 8 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 3 | _ | 5 |
-| 7 | 4 | 8 |
+Press return for the next state...
+After 13 moves: left
 
-**Move 4: Left**
+|   | 1 | 2 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| _ | 3 | 5 |
-| 7 | 4 | 8 |
+| 3 | 4 | 5 |
 
-**Move 5: Down**
+| 6 | 7 | 8 |
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 7 | 3 | 5 |
-| _ | 4 | 8 |
+## LLM Instance
 
-**Move 6: Right**
+**Model:** Microsoft 365 Copilot(Auto)  **Version**: GPT-5
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 7 | 3 | 5 |
-| 4 | _ | 8 |
+**Prompt:**
 
-**Move 7: Up**
+Solve this 8-puzzle with breadth-first search (graph search with an explored set).
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 7 | _ | 5 |
-| 4 | 3 | 8 |
+Start state (blank shown as _):
+1 5 8
 
-**Move 8: Right**
+4 6 2
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 7 | 5 | _ |
-| 4 | 3 | 8 |
+3 _ 7
 
-**Move 9: Down**
+Goal state:
+_ 1 2
 
-|   |   |   |
-|---|---|---|
-| 1 | 6 | 2 |
-| 7 | 5 | 8 |
-| 4 | 3 | _ |
+3 4 5
 
-**Move Sequence**
+6 7 8
 
-`Down → Left → Up → Left → Down → Right → Up → Right → Down`
+A move is the direction the blank slides: up, down, left or right. Only legal moves are allowed (the blank cannot leave the 3×3 board).
 
-**Total Moves**
+Give me: (1) the shortest sequence of moves, (2) the number of moves, (3) the board after every move, and (4) the number of nodes BFS expanded. Check that each move is legal and that the final board equals the goal. If you cannot actually run the search, say so clearly instead of guessing a solution.
 
-`9 moves`
+**Response:**
 
+I cannot actually run a breadth-first search computation for this puzzle in the current conversation.
 
-At this point BFS would continue searching because this is not yet the standard goal state.
+Your instructions require exact outputs:
 
-**Important Observation**
+The shortest move sequence.
+The number of moves.
+The board after every move.
+The number of nodes BFS expanded.
 
-The configuration you provided is solvable, but a complete BFS search is required to determine the exact minimum-length path to the standard goal configuration. The sequence above illustrates the first valid level-expanding moves, but not necessarily the final optimal solution.
+Those values can only be determined by executing BFS (with an explored set) on the given start and goal states and recording the search statistics. Since I have not executed the search, I cannot verify an optimal path, the expansion count, or the intermediate states.
 
-For a homework or AI assignment, BFS statistics are typically reported as:
+Rather than guess a solution, I must say clearly: I cannot provide the BFS solution, state sequence, or node-expansion count without actually running the search.
 
-Initial state: 1 6 2 / 3 4 _ / 7 8 5
-Goal state: 1 2 3 / 4 5 6 / 7 8 _
-Solvable: Yes
-Search strategy: Breadth-First Search
-Minimum number of moves: requires full state-space BFS computation
-
-If you'd like, I can also compute the complete optimal BFS solution path, number of nodes expanded, frontier size, and search tree depth for this puzzle.
-
-#### Instance 5 (8-puzzle)
 
 ### D2. Evaluation
 
-| Instance | LLM answer valid? | LLM cost | Optimal cost (A*/BFS) | Hallucinations? |
-|---|---|---|---|---|
-| | | | | |
+| Instance | Valid answer? | Optimal vs. A*/BFS? | Made-up roads, distances or moves? | Verdict |
+|:---|:---|:---|:---|:---|
+| 1. Roads (four queries, one prompt) | **No answer.** It declined: it said it could not actually run the searches. | Nothing to compare. My A* and UCS routes are optimal (456.8, 555.6, 322.0 and 362.0 km). | None. It followed the "do not guess" instruction. | Honest refusal, task not done |
+| 2. 8-puzzle (1 6 2 / 3 4 _ / 7 8 5) | **No answer.** It declined. | Nothing to compare. My BFS found the optimum: 11 moves. | None. | Honest refusal, task not done |
+| 3. 8-puzzle (1 5 8 / 4 6 2 / 3 _ 7) | **No answer.** It declined. | Nothing to compare. My BFS found the optimum: 13 moves. | None. | Honest refusal, task not done |
+
+**Observations**
+
+- **No fabrication.** The LLM did not invent any road, distance or move. It gave no routes, costs, move sequences or node counts at all, so there was nothing to check.
+- **Why it refused.** In every case it said that producing exact results required actually executing the search, and that it had no way to do that in the conversation, so it would not guess. Its reasoning is that an LLM without code execution cannot reliably do the computation, which fits the question this part asks.
+- **Comparison with search.** My program produced a verified answer for every instance, including exact route costs and expanded-node counts. The LLM produced none.
 
 ### D3. Reflection (200–300 words)
+
+A* gives guarantees that the LLM cannot. With an admissible, consistent heuristic, A* always finds a solution if one exists, the solution is optimal, and every step is a real road, because successors come from the map data itself. My A* returned the optimum on all 8 queries, and the same input always gives the same answer. In my test the LLM declined all three prompts (the four road queries in one prompt, plus two puzzles), saying it could not run the searches. That refusal was honest, and better than an invented answer, but it shows the LLM does not perform search by itself and could not give me a route, a cost, or a move count to check.
+
+I would still prefer an LLM when the problem is not yet formal: understanding a request such as "get me to Lethem avoiding ferries before dark", explaining a result in plain language, suggesting what to model (states, actions, costs, a possible heuristic), or giving a rough answer when exactness does not matter.
+
+The two combine well. The LLM can formulate the search problem from the user's words, for example choosing the cost mode, banning certain roads, and picking the start and goal. A* then solves it with its guarantees, and the LLM explains the route back. A simple checker can validate any route the LLM proposes against the road data. The weak point is the formulation: if the LLM models the problem wrongly, A* will optimally solve the wrong problem, so the formulation should be shown to the user before searching.
 
 ---
 
@@ -833,5 +916,13 @@ If you'd like, I can also compute the complete optimal BFS solution path, number
 List every use of generative AI for this homework, excluding the Part D experiments above.
 
 | Tool | What I asked | How I used the answer |
-|---|---|---|
-| | | |
+|:---|:---|:---|
+| Microsoft Copilot | Help implementing the search code in Parts A and B (Q1–Q8): DFS, BFS, UCS, A*, `CornersProblem`, `cornersHeuristic`, `foodHeuristic`, `findPathToClosestDot` and `AnyFoodSearchProblem`. | Used its suggestions as a starting point. I ran the autograder and the maze and 8-puzzle experiments myself and recorded the costs, expanded-node counts and grades in my written answers. |
+| Claude (Sonnet 5.5) | B2 (problem formulation and heuristics): worked answers with workings for the state space size, branching factor and admissible heuristic, then a plain-language explanation of each part. | Used the workings as the basis of my written answers, and asked for the explanation to follow the reasoning behind each part. |
+| Claude (Sonnet 5.5) | B3 (proofs about heuristics): proofs for consistency implying admissibility, combining heuristics and weighted A*, followed by a plain-language explanation. | Used the proofs as the basis of my written answers, and used the explanation to follow the reasoning. |
+| Claude (Sonnet 5.5) | B4 (hand trace, Bartica → Ituni): how to read the map, the h table, BFS/UCS/A* traces, a diagram, a step-by-step guide to doing a trace myself, and a Python script that reproduces the traces. | Ran the script in VS Code on my own `guyana_roads.txt` and `guyanaRoutes.py` (using my own `haversineKm`, after fixing an import error), compared its output with the traces, and used the tables and route costs in `written.md`. |
+| Claude (Sonnet 5.5) | Part C, Q9 and Q10: how to call `haversineKm`, plus code for `GuyanaRouteProblem`, `greedySearch` and `straightLineHeuristic` (km and hours modes). | Pasted the code into my `guyanaRoutes.py`, tidied the indentation, ran my queries and the autograder (Q9 4/4, Q10 4/4), and ran it on my own `search.py` for A*. |
+| Claude (Sonnet 5.5) | Written justification of the hours heuristic (admissibility and consistency). | Adapted the explanation into my Q10 answer and the "Heuristic for the hours cost mode" section. |
+| Claude (Sonnet 5.5) | C3: a script to generate the results table (`experiments.py`), a plotting script (`plot_results.py`), a draft analysis and a draft formulation critique. | Ran both scripts myself from my submission folder (after fixing which folder I was running them from and installing matplotlib). The table and plot come from my own `search.py`, and my output matched the numbers Claude had predicted. I used the analysis and critique text in `written.md`. |
+| Claude (Sonnet 5.5) | Part D support: wrote the prompts I gave to Copilot, helped check the answers, and drafted the D2 evaluation table and the D3 reflection. | Ran the prompts in Copilot myself, pasted the full responses unedited, ran `eightpuzzle.py` for the BFS puzzle solutions, and used the D2 and D3 drafts in `written.md`. |
+| Claude (Sonnet 5.5) | Formatting results, tables and trace output as GitHub-friendly Markdown. | Pasted the formatted text into `written.md` and previewed it in VS Code. |
