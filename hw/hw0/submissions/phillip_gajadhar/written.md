@@ -287,9 +287,23 @@ distance is an admissible and consistent lower bound on road distance.
 
 ### Autograder output
 
-Paste the final lines of `python autograder.py --no-graphics`:
+Final lines from `python autograder.py --no-graphics`:
 
-```
+```text
+Provisional grades
+==================
+Question q1: 3/3
+Question q2: 3/3
+Question q3: 3/3
+Question q4: 3/3
+Question q5: 3/3
+Question q6: 3/3
+Question q7: 5/4
+Question q8: 3/3
+Question q9: 4/4
+Question q10: 4/4
+------------------
+Total: 34/33
 ```
 
 ### Heuristic for the "hours" cost mode
@@ -726,6 +740,8 @@ List every use of generative AI for this homework, excluding the Part D experime
 | OpenAI Codex | Advise on Q6 and review my `cornersHeuristic`. | I used the admissibility guidance and test results to validate the heuristic. |
 | OpenAI Codex | Advise on Q7, review `foodHeuristic`, and advise on distance caching. | I used the explanation to understand the heuristic. I couldn't manage caching the distance |
 | OpenAI Codex | Advise on Q8. | I used the explanation of `AnyFoodSearchProblem` and BFS to understand the implementation. |
+| OpenAI Codex | Help me understand B2's state-space count, joint-action branching factor, and admissible vehicle heuristics. | I had difficulty accounting for simultaneous vehicle actions and hops. I used the explanation to work through the counting and lower-bound arguments, then checked the formulas against the problem definition. This problem is particularly difficult |
+| OpenAI Codex | Help structure the formal heuristic proofs in B3. | I understood the ideas informally but had difficulty expressing them rigorously. I used the response to organize the consistency-to-admissibility proof, the maximum-versus-sum argument, and the weighted-A* bound. This problem is also very difficult |
 | OpenAI Codex | Advise on Q9. | I used the explanation to understand the route-problem model. I followed the explanation and understanding from Q1-Q8 |
 | OpenAI Codex | Advise on Q10. | I reviewed the explanation on the 72 km/h heuristic argument and its admissibility and consistency. I followed the explanation to implement.|
 | OpenAI Codex | Perform C3 measured route experiments against implementation. Collect results and input into submission--format accordingly. | I used the agent to run the experiment, collect the data, and inputted into submission |
