@@ -112,4 +112,4 @@ List every use of generative AI for this homework, excluding the Part D experime
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+|  |  |  |
