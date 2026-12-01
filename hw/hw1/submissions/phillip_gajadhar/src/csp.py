@@ -73,16 +73,25 @@ class CSP:
         True if var=value does not conflict with any already-assigned
         neighbor in `assignment` (a dict var -> value).
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        for neighbor in self.neighbors[var]:
+            if neighbor in assignment and not self.consistent(
+                var, value, neighbor, assignment[neighbor]
+            ):
+                return False
+        return True
 
     def nConflicts(self, var, value, assignment):
         """
         Number of assigned neighbors of var that conflict with var=value.
         Used by min-conflicts and least-constraining-value.
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        conflicts = 0
+        for neighbor in self.neighbors[var]:
+            if neighbor in assignment and not self.consistent(
+                var, value, neighbor, assignment[neighbor]
+            ):
+                conflicts += 1
+        return conflicts
 
     def isSolution(self, assignment):
         """True if every variable is assigned and no constraint is violated."""
@@ -112,8 +121,12 @@ def mrv(csp, assignment, domains):
     values left in `domains`. Break ties by the most unassigned neighbors
     (the degree heuristic), then by order in csp.variables.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def priority(var):
+        degree = sum(n not in assignment for n in csp.neighbors[var])
+        return len(domains[var]), -degree
+
+    unassigned = (var for var in csp.variables if var not in assignment)
+    return min(unassigned, key=priority, default=None)
 
 
 def unorderedDomainValues(csp, var, assignment, domains):
@@ -129,8 +142,17 @@ def lcv(csp, var, assignment, domains):
     b in domains[B], how many (B, b) pairs would become inconsistent.
     Break ties by the original domain order (Python's sort is stable).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def eliminatedChoices(value):
+        count = 0
+        for neighbor in csp.neighbors[var]:
+            if neighbor in assignment:
+                continue
+            for choice in domains[neighbor]:
+                if not csp.consistent(var, value, neighbor, choice):
+                    count += 1
+        return count
+
+    return sorted(domains[var], key=eliminatedChoices)
 
 
 def noInference(csp, var, value, assignment, domains):
@@ -147,8 +169,20 @@ def forwardChecking(csp, var, value, assignment, domains):
     pairs so the caller can undo them, or None if some neighbor's domain
     becomes empty (a dead end).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    # Delay changes until we know every neighbor has at least one choice.
+    removals = []
+    for neighbor in csp.neighbors[var]:
+        if neighbor in assignment:
+            continue
+        rejected = [choice for choice in domains[neighbor]
+                    if not csp.consistent(var, value, neighbor, choice)]
+        if len(rejected) == len(domains[neighbor]):
+            return None
+        removals.extend((neighbor, choice) for choice in rejected)
+
+    for neighbor, choice in removals:
+        domains[neighbor].remove(choice)
+    return removals
 
 
 def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
@@ -164,8 +198,36 @@ def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
     assign a variable, call csp.countAssign(). When you backtrack, undo both
     the assignment and any domain removals made by inference.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    domains = {var: list(values) for var, values in csp.domains.items()}
+    assignment = {}
+
+    def backtrack():
+        if len(assignment) == len(csp.variables):
+            return assignment
+
+        var = selectVariable(csp, assignment, domains)
+        for value in orderValues(csp, var, assignment, domains):
+            if not csp.isConsistentWith(var, value, assignment):
+                continue
+
+            assignment[var] = value
+            csp.countAssign()
+            removals = inference(csp, var, value, assignment, domains)
+            if removals is not None:
+                solution = backtrack()
+                if solution is not None:
+                    return solution
+
+                # Restore the original order for value-ordering ties.
+                for neighbor, choice in removals:
+                    domains[neighbor].append(choice)
+                for neighbor in {v for v, _ in removals}:
+                    domains[neighbor].sort(key=csp.domains[neighbor].index)
+
+            del assignment[var]
+        return None
+
+    return backtrack()
 
 
 # ---------------------------------------------------------------------------
