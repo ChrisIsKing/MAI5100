@@ -12,12 +12,30 @@
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
 
+from collections import deque
+
 from util import manhattanDistance
 from game import Directions
 import random, util
 
 from game import Agent
 from pacman import GameState
+
+
+def _mazeDistances(start, walls):
+    """Return shortest path distances from start to every reachable square."""
+    distances = {start: 0}
+    frontier = deque([start])
+    while frontier:
+        x, y = frontier.popleft()
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            nx, ny = neighbor
+            if (0 <= nx < walls.width and 0 <= ny < walls.height
+                    and not walls[nx][ny] and neighbor not in distances):
+                distances[neighbor] = distances[(x, y)] + 1
+                frontier.append(neighbor)
+    return distances
+
 
 class ReflexAgent(Agent):
     """
@@ -74,8 +92,54 @@ class ReflexAgent(Agent):
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        if successorGameState.isWin():
+            return float('inf')
+        if successorGameState.isLose():
+            return float('-inf')
+
+        score = successorGameState.getScore()
+        distances = _mazeDistances(newPos, successorGameState.getWalls())
+
+        food = newFood.asList()
+        if food:
+            nearestFoodDistance = min(
+                distances.get(position, manhattanDistance(newPos, position))
+                for position in food
+            )
+            score += 10.0 / (nearestFoodDistance + 1)
+
+        capsules = successorGameState.getCapsules()
+        if capsules:
+            nearestCapsuleDistance = min(
+                distances.get(position, manhattanDistance(newPos, position))
+                for position in capsules
+            )
+            score += 2.0 / (nearestCapsuleDistance + 1)
+
+        activeGhostNearby = False
+        for ghostState, scaredTime in zip(newGhostStates, newScaredTimes):
+            ghostPosition = ghostState.getPosition()
+            if ghostPosition is None:
+                continue
+
+            if scaredTime > 0:
+                ghostDistance = manhattanDistance(newPos, ghostPosition)
+                if scaredTime >= ghostDistance:
+                    score += 20.0 / (ghostDistance + 1)
+            else:
+                gridPosition = (int(round(ghostPosition[0])),
+                                int(round(ghostPosition[1])))
+                ghostDistance = distances.get(
+                    gridPosition, manhattanDistance(newPos, ghostPosition))
+                if ghostDistance <= 5:
+                    activeGhostNearby = True
+                if ghostDistance <= 3:
+                    score -= 150.0 / (ghostDistance * ghostDistance)
+
+        if capsules and activeGhostNearby:
+            score += 20.0 / (nearestCapsuleDistance + 1)
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
