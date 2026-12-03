@@ -11,6 +11,7 @@
 # names or signatures of the provided classes and functions.
 
 import random
+from collections import deque
 
 
 class SearchLimitReached(Exception):
@@ -240,8 +241,15 @@ def revise(csp, domains, Xi, Xj):
     domains[Xj] satisfies the constraint between Xi=x and Xj=y.
     Return True if anything was removed.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    supported = []
+    for x in domains[Xi]:
+        if any(csp.consistent(Xi, x, Xj, y) for y in domains[Xj]):
+            supported.append(x)
+
+    if len(supported) == len(domains[Xi]):
+        return False
+    domains[Xi][:] = supported
+    return True
 
 
 def ac3(csp, domains=None, queue=None):
@@ -252,8 +260,22 @@ def ac3(csp, domains=None, queue=None):
     """
     if domains is None:
         domains = csp.domains
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    if any(not values for values in domains.values()):
+        return False
+
+    if queue is None:
+        queue = ((Xi, Xj) for Xi in csp.variables for Xj in csp.neighbors[Xi])
+    pending = deque(queue)
+    while pending:
+        Xi, Xj = pending.popleft()
+        if revise(csp, domains, Xi, Xj):
+            if not domains[Xi]:
+                return False
+            # Other neighbors may have lost their support in Xi.
+            for Xk in csp.neighbors[Xi]:
+                if Xk != Xj:
+                    pending.append((Xk, Xi))
+    return True
 
 
 def mac(csp, var, value, assignment, domains):
@@ -269,8 +291,20 @@ def mac(csp, var, value, assignment, domains):
     returning None, so `domains` is exactly as it was before the call.
     (forwardChecking follows the same contract.)
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    # Propagate on a copy so a failed branch leaves the caller's domains intact.
+    trial = {v: list(values) for v, values in domains.items()}
+    trial[var] = [value]
+    queue = [(neighbor, var) for neighbor in csp.neighbors[var]
+             if neighbor not in assignment]
+    if not ac3(csp, trial, queue):
+        return None
+
+    removals = []
+    for v in domains:
+        if domains[v] != trial[v]:
+            removals.extend((v, x) for x in domains[v] if x not in trial[v])
+            domains[v][:] = trial[v]
+    return removals
 
 
 # ---------------------------------------------------------------------------
