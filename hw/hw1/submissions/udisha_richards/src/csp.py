@@ -73,16 +73,24 @@ class CSP:
         True if var=value does not conflict with any already-assigned
         neighbor in `assignment` (a dict var -> value).
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        for B in self.neighbors[var]:
+            if B in assignment:
+                if not self.consistent(var, value, B, assignment[B]):
+                    return False
+        return True
+                                       
 
     def nConflicts(self, var, value, assignment):
         """
         Number of assigned neighbors of var that conflict with var=value.
         Used by min-conflicts and least-constraining-value.
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        count = 0
+        for B in self.neighbors[var]:
+            if B in assignment:
+                if not self.consistent(var, value, B, assignment[B]):
+                    count = count + 1
+        return count
 
     def isSolution(self, assignment):
         """True if every variable is assigned and no constraint is violated."""
