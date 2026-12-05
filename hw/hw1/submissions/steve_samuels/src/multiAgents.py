@@ -23,7 +23,7 @@ from pacman import GameState
 
 
 def _mazeDistances(start, walls):
-    """Return shortest path distances from start to every reachable square."""
+    """Compute wall-aware shortest path distances from start using BFS."""
     distances = {start: 0}
     frontier = deque([start])
     while frontier:
@@ -98,10 +98,12 @@ class ReflexAgent(Agent):
             return float('-inf')
 
         score = successorGameState.getScore()
+        # Wall-aware distances avoid preferring targets that are close through a wall.
         distances = _mazeDistances(newPos, successorGameState.getWalls())
 
         food = newFood.asList()
         if food:
+            # Encourage progress toward the nearest remaining food.
             nearestFoodDistance = min(
                 distances.get(position, manhattanDistance(newPos, position))
                 for position in food
@@ -110,6 +112,7 @@ class ReflexAgent(Agent):
 
         capsules = successorGameState.getCapsules()
         if capsules:
+            # Keep capsules attractive, especially when an active ghost is nearby.
             nearestCapsuleDistance = min(
                 distances.get(position, manhattanDistance(newPos, position))
                 for position in capsules
@@ -117,6 +120,7 @@ class ReflexAgent(Agent):
             score += 2.0 / (nearestCapsuleDistance + 1)
 
         activeGhostNearby = False
+        # Avoid active ghosts, but pursue scared ones only while they remain vulnerable.
         for ghostState, scaredTime in zip(newGhostStates, newScaredTimes):
             ghostPosition = ghostState.getPosition()
             if ghostPosition is None:
@@ -137,11 +141,13 @@ class ReflexAgent(Agent):
                     score -= 150.0 / (ghostDistance * ghostDistance)
 
         if capsules and activeGhostNearby:
+            # A nearby capsule can turn an immediate ghost threat into an opportunity.
             score += 20.0 / (nearestCapsuleDistance + 1)
 
         return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
+    
     """
     This default evaluation function just returns the score of the state.
     The score is the same one displayed in the Pacman GUI.
@@ -199,8 +205,53 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def minimax(state, agentIndex, depth):
+            # Depth counts completed Pacman turns, including every ghost response.
+            if state.isWin() or state.isLose() or depth >= self.depth:
+                return self.evaluationFunction(state)
+
+            legalActions = state.getLegalActions(agentIndex)
+            if not legalActions:
+                return self.evaluationFunction(state)
+
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == numAgents:
+                # Only wrap after the last ghost so each ghost gets its own min layer.
+                nextAgent = 0
+                nextDepth += 1
+
+            successorValues = [
+                minimax(
+                    state.generateSuccessor(agentIndex, action),
+                    nextAgent,
+                    nextDepth
+                )
+                for action in legalActions
+            ]
+            # Pacman maximizes; every ghost independently minimizes.
+            if agentIndex == 0:
+                return max(successorValues)
+            return min(successorValues)
+
+        legalActions = gameState.getLegalActions(0)
+        if not legalActions:
+            return None
+
+        bestAction = legalActions[0]
+        bestValue = float('-inf')
+        for action in legalActions:
+            successor = gameState.generateSuccessor(0, action)
+            # The root move starts at ghost 1; with no ghosts, it completes a ply.
+            nextAgent = 1 % numAgents
+            completedDepth = 1 if numAgents == 1 else 0
+            value = minimax(successor, nextAgent, completedDepth)
+            if value > bestValue:
+                bestValue = value
+                bestAction = action
+        return bestAction
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
