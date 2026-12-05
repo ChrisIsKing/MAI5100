@@ -148,8 +148,15 @@ def lcv(csp, var, assignment, domains):
     b in domains[B], how many (B, b) pairs would become inconsistent.
     Break ties by the original domain order (Python's sort is stable).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def cost(a):
+        total = 0
+        for B in csp.neighbors[var]:
+            if B not in assignment:
+                for b in domains[B]:
+                    if not csp.consistent(var, a, B, b):
+                        total = total + 1
+        return total
+    return sorted(domains[var], key=cost)
 
 
 def noInference(csp, var, value, assignment, domains):
