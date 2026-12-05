@@ -120,8 +120,19 @@ def mrv(csp, assignment, domains):
     values left in `domains`. Break ties by the most unassigned neighbors
     (the degree heuristic), then by order in csp.variables.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    best = None
+    bestKey = None
+    for v in csp.variables:
+        if v not in assignment:
+            count = 0
+            for B in csp.neighbors[v]:
+                if B not in assignment:
+                    count = count + 1
+            key = (len(domains[v]), -count)
+            if bestKey is None or key < bestKey:
+                best = v
+                bestKey = key
+    return best
 
 
 def unorderedDomainValues(csp, var, assignment, domains):
