@@ -155,8 +155,19 @@ def forwardChecking(csp, var, value, assignment, domains):
     pairs so the caller can undo them, or None if some neighbor's domain
     becomes empty (a dead end).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    removed = []
+    for B in csp.neighbors[var]:
+        if B not in assignment:
+            for b in list(domains[B]):
+                if not csp.consistent(var, value, B, b):
+                    domains[B].remove(b)
+                    removed.append((B, b))
+            if len(domains[B]) == 0:
+                #meet dead end so put everything back then give up
+                for (X, x) in removed:
+                    domains[X].append(x)
+                return None
+    return removed
 
 
 def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
