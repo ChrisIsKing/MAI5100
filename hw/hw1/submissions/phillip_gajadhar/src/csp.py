@@ -323,8 +323,39 @@ def minConflicts(csp, maxSteps=10000, seed=0):
     assignment, including the initial ones.
     """
     rng = random.Random(seed)
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    assignment = {}
+    for var in csp.variables:
+        if not csp.domains[var]:
+            return None
+        assignment[var] = rng.choice(csp.domains[var])
+        csp.countAssign()
+
+    # Check the initial assignment and the result of every repair.
+    for step in range(maxSteps + 1):
+        conflicted = [
+            var for var in csp.variables
+            if not csp.isConsistentWith(var, assignment[var], assignment)
+        ]
+        if not conflicted:
+            return assignment
+        if step == maxSteps:
+            break
+
+        var = rng.choice(conflicted)
+        bestCount = float("inf")
+        bestValues = []
+        for value in csp.domains[var]:
+            count = csp.nConflicts(var, value, assignment)
+            if count < bestCount:
+                bestCount = count
+                bestValues = [value]
+            elif count == bestCount:
+                bestValues.append(value)
+
+        assignment[var] = rng.choice(bestValues)
+        csp.countAssign()
+
+    return None
 
 
 # ---------------------------------------------------------------------------

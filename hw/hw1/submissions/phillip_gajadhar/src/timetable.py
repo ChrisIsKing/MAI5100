@@ -82,8 +82,32 @@ def loadInstance(name):
 
 def buildCSP(data):
     """Return a csp.CSP for this instance, with makeNodeConsistent() already applied."""
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    # Use course codes to break search ties consistently across input files.
+    courses = sorted(data.courses)
+    values = [(slot, room) for slot in data.slots for room in data.rooms]
+    domains = {course: list(values) for course in courses}
+
+    # Any two courses could compete for the same room and slot (H2).
+    neighbors = {a: [b for b in courses if b != a] for a in courses}
+
+    def unary(course, value):
+        slot, room = value
+        info = data.courses[course]
+        return (info["enrolment"] <= data.rooms[room] and
+                slot not in data.unavailable.get(info["lecturer"], []))
+
+    def constraint(a, valueA, b, valueB):
+        slotA, roomA = valueA
+        slotB, roomB = valueB
+        if slotA != slotB:
+            return True
+        # Simultaneous exams must have separate students, rooms and lecturers.
+        return (b not in data.clashes[a] and roomA != roomB and
+                data.courses[a]["lecturer"] != data.courses[b]["lecturer"])
+
+    problem = cspmod.CSP(courses, domains, neighbors, constraint, unary)
+    problem.makeNodeConsistent()
+    return problem
 
 
 # ---------------------------------------------------------------------------
