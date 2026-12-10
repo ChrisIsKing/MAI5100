@@ -47,6 +47,8 @@ MRV with forward checking solved all three instances without backtracking. On `u
 
 ### C2.3 Formulation critique
 
+The model overlooks room accessibility and daily exam limits. Accessibility can be enforced as a unary hard constraint by extending unary() to reject inaccessible rooms for courses with students requiring accessible facilities. Limiting students to one examination per day could be a soft constraint.
+
 ### Bonus: improveTimetable (optional)
 
 Method, and back-to-back count before and after on `ug_medium`:
