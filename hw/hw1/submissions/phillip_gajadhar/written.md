@@ -43,6 +43,8 @@ Each row reports one run with the default settings. Times are rounded to 0.1 ms.
 
 ### C2.2 Analysis
 
+MRV with forward checking solved all three instances without backtracking. On `ug_small`, it needed only 20 assignments, while plain backtracking, MRV alone and MRV with LCV exceeded 50,000. Every course can compete with every other course for a room, so all unassigned courses tie on degree. Forward checking updates MRV's choices by removing unavailable rooms and conflicting slots. The complete graph also makes LCV expensive because it scores values against every unassigned neighbour. On `ug_medium`, adding LCV to MRV increased checks from 5,584 to 1,101,224 without saving any assignments. On `ug_tiny`, MAC's extra propagation used fewer assignments than min-conflicts (8 versus 16) but more checks (2,358 versus 1,205) and took longer (0.7 versus 0.2 ms). Min-conflicts solved all three instances because moving one exam can resolve several clashes at once. Only exhaustive backtracking can prove infeasibility among these methods. Reaching a search limit leaves the question open.
+
 ### C2.3 Formulation critique
 
 ### Bonus: improveTimetable (optional)
