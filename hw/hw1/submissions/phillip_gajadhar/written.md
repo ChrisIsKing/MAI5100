@@ -19,15 +19,27 @@ Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 ### C2.1 Results table
 
 | Instance | Solver | Solved | Assignments | Checks | ms | Back-to-back |
-|---|---|---|---|---|---|---|
-| ug_tiny | plain backtracking | | | | | |
-| ug_tiny | MRV | | | | | |
-| ug_tiny | MRV + LCV | | | | | |
-| ug_tiny | MRV + forward checking | | | | | |
-| ug_tiny | MRV + MAC | | | | | |
-| ug_tiny | min-conflicts | | | | | |
-| ug_small | ... | | | | | |
-| ug_medium | ... | | | | | |
+|---|---|---|---:|---:|---:|---:|
+| ug_tiny | plain backtracking | Yes | 8 | 147 | 0.0 | 7 |
+| ug_tiny | MRV | Yes | 8 | 138 | 0.1 | 7 |
+| ug_tiny | MRV + LCV | Yes | 8 | 7,050 | 0.6 | 7 |
+| ug_tiny | MRV + forward checking | Yes | 8 | 385 | 0.1 | 5 |
+| ug_tiny | MRV + MAC | Yes | 8 | 2,358 | 0.7 | 5 |
+| ug_tiny | min-conflicts | Yes | 16 | 1,205 | 0.2 | 8 |
+| ug_small | plain backtracking | Gave up | 50,001 | 14,437,648 | 1,344.7 | — |
+| ug_small | MRV | Gave up | 50,001 | 17,815,073 | 1,748.0 | — |
+| ug_small | MRV + LCV | Gave up | 50,001 | 85,305,410 | 7,214.7 | — |
+| ug_small | MRV + forward checking | Yes | 20 | 4,538 | 0.7 | 45 |
+| ug_small | MRV + MAC | Yes | 20 | 66,418 | 15.2 | 45 |
+| ug_small | min-conflicts | Yes | 154 | 141,540 | 13.3 | 100 |
+| ug_medium | plain backtracking | Gave up | 50,001 | 17,080,278 | 1,637.9 | — |
+| ug_medium | MRV | Yes | 28 | 5,584 | 1.1 | 77 |
+| ug_medium | MRV + LCV | Yes | 28 | 1,101,224 | 81.0 | 87 |
+| ug_medium | MRV + forward checking | Yes | 28 | 11,463 | 2.2 | 63 |
+| ug_medium | MRV + MAC | Yes | 28 | 254,124 | 56.5 | 63 |
+| ug_medium | min-conflicts | Yes | 338 | 628,277 | 58.3 | 112 |
+
+Each row reports one run with the default settings. Times are rounded to 0.1 ms. “Gave up” means the solver stopped when its assignment counter exceeded 50,000. A dash indicates that no timetable was available to score.
 
 ### C2.2 Analysis
 
