@@ -83,7 +83,55 @@ def loadInstance(name):
 def buildCSP(data):
     """Return a csp.CSP for this instance, with makeNodeConsistent() already applied."""
     "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+
+    from itertools import combinations
+    from collections import defaultdict
+
+    variables = list(data.courses)
+
+
+
+    values = [ (s, r) for r in data.rooms for s in data.slots ]
+    domains = { c: values for c in variables }
+
+    mustDifferInSlot = {frozenset(pair) for pair in data.shared}
+
+    coursesBy = defaultdict(list)
+    for c, d in data.courses.items():
+        coursesBy[d['lecturer']].append(c)
+    for courseList in coursesBy.values():
+        for A, B in combinations(courseList, 2):
+            mustDifferInSlot.add(frozenset((A, B)))
+
+    neighbors = {c: [nextCourse for nextCourse in variables if nextCourse != c] for c in variables}
+
+
+
+    def binary(A, a, B, b):
+        print(A)
+        if a[0] == b[0] and a[1] == b[1]:
+            return False
+        if a[0] == b[0] and frozenset((A, B))  in mustDifferInSlot:
+            return False
+
+        return True
+
+    def unary(C, value):
+        slot, room = value
+
+
+        if data.courses[C]["enrolment"] > data.rooms[room]:
+            return False
+        if slot in data.unavailable.get(data.courses[C]["lecturer"], []):
+            return False
+
+        return True
+
+
+
+    csp = cspmod.CSP(variables, domains, neighbors, binary, unary)
+    csp.makeNodeConsistent()
+    return csp
 
 
 # ---------------------------------------------------------------------------
