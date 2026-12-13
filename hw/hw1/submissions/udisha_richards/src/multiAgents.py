@@ -74,8 +74,19 @@ class ReflexAgent(Agent):
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        score = successorGameState.getScore()
+
+        foodList = newFood.asList()
+        if foodList:
+            nearestFood = min(manhattanDistance(newPos, f) for f in foodList)
+            score += 1.0 / nearestFood
+
+        for ghost, scared in zip(newGhostStates, newScaredTimes):
+            d = manhattanDistance(newPos, ghost.getPosition())
+            if d <= 1 and scared == 0:
+                score -= 500
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
