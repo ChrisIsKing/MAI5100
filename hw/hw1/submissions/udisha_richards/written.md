@@ -127,7 +127,7 @@ Method, and back-to-back count before and after on `ug_medium`:
 | 41 | (1,2) (again) | Green | D1 = {B} | (7,1) |
 | 42 | all remaining arcs | none | no change | none |
 
-**Final domains:** D1 = {B}, D2 = {G}, D3 = {B}, D4 = {R}, D5 = {B}, D6 = {R}, D7 = {R}, D8 = {B}, D9 = {G}, D10 = {G}.
+Final colouring:  D1 = {B}, D2 = {G}, D3 = {B}, D4 = {R}, D5 = {B}, D6 = {R}, D7 = {R}, D8 = {B}, D9 = {G}, D10 = {G}.
 
 3. What AC-3 alone tells you:
 AC-3 indicates that every domain ends in a single value so AC-3 found the unique colouring with no search needed. Since region 4 and region 10 were given a value initially, this forced a reduction across the map. 
@@ -139,14 +139,37 @@ Guyana cannot be coloured with two colours because when 3 regions link, e.g. 3, 
 
 | Step | Assignment | Domains after forward checking | Backtrack? |
 |---|---|---|---|
-| 1 | A1 = | | |
+| 1 | A1 = R | A1:R, A2:GB, A3:RGB, A4:RGB, H:GB, T:RGB, F1:RGB, F2:RGB | no |
+| 2 | H = G | A1:R, A2:B, A3:RB, A4:RB, H:G, T:RB, F1:RGB, F2:RGB | no |
+| 3 | A4 = R | A1:R, A2:B, A3:B, A4:R, H:G, T:RB, F1:RGB, F2:RGB | no |
+| 4 | F1 = R | A1:R, A2:B, A3:B, A4:R, H:G, T:B, F1:R, F2:RGB | no |
+| 5 | A2 = B | A1:R, A2:B, A3:{}, A4:R, H:G, T:B, F1:R, F2:RGB | yes (A3 empty) |
+| 6 | F1 = G (undo 4-5) | A1:R, A2:B, A3:B, A4:R, H:G, T:RB, F1:G, F2:RGB | no |
+| 7 | A2 = B | A1:R, A2:B, A3:{}, A4:R, H:G, T:RB, F1:G, F2:RGB | yes (A3 empty) |
+| 8 | F1 = B (undo 6-7) | A1:R, A2:B, A3:B, A4:R, H:G, T:R, F1:B, F2:RGB | no |
+| 9 | A2 = B | A1:R, A2:B, A3:{}, A4:R, H:G, T:R, F1:B, F2:RGB | yes (A3 empty) |
+| 10 | A4 = B (F1 has no values left, so back up to A4 and undo 3-9) | A1:R, A2:B, A3:R, A4:B, H:G, T:RB, F1:RGB, F2:RGB | no |
+| 11 | F1 = R | A1:R, A2:B, A3:R, A4:B, H:G, T:B, F1:R, F2:RGB | no |
+| 12 | A2 = B | A1:R, A2:B, A3:R, A4:B, H:G, T:B, F1:R, F2:RGB | no |
+| 13 | F2 = R | A1:R, A2:B, A3:R, A4:B, H:G, T:B, F1:R, F2:R | no |
+| 14 | A3 = R | A1:R, A2:B, A3:R, A4:B, H:G, T:B, F1:R, F2:R | no |
+| 15 | T = B | A1:R, A2:B, A3:R, A4:B, H:G, T:B, F1:R, F2:R | no |
 
-Final colouring:
+Final colouring: A1 = R, A2 = B, A3 = R, A4 = B, H = G, T = B, F1 = R, F2 = R. 
 
 ### D3. Local search
 
-1.
-2.
+1. 
+| Temperature T | ΔE / T | P(accept) = e^(−ΔE/T) |
+|---|---|---|
+| 10 | 0.2 | e^(−0.2) ≈ 0.819 (about 82%) |
+| 1 | 2 | e^(−2) ≈ 0.135 (about 13.5%) |
+| 0.1 | 20 | e^(−20) ≈ 2 × 10⁻⁹ (essentially 0) |
+
+At high temperature worse moves are accepted often, so the search explores freely like a random walk. As T falls they are accepted less and less, until at low T it behaves like hill climbing. The schedule starts hot to avoid committing to a poor region early, then cools so the search settles. If it started cold, it would get stuck in the first local minimum.
+
+2.  
+In N-queens (one queen per column, cost = attacking pairs), a local minimum is a board that still has conflicts but where every single-queen move within its column leaves the cost the same or higher. Hill climbing stops there even though the board is not a solution. A random restart escapes by starting over from a new random board. Simulated annealing escapes by sometimes accepting a move that increases conflicts which lets it climb out of the dip and head toward a better region.
 
 ### D4. Game trees
 
@@ -194,6 +217,14 @@ Final colouring:
 | Claude | Formatting my trace as a markdown table for `written.md`. | Claude turned my handwritten rows into one table and added the missing rows (3,2), (8,9) and (8,10), marked with *. I checked it against my notebook. |
 
 | Claude | Feedback on my answers to D1 parts 3 and 4 (what AC-3 alone tells us, and why two colours are impossible). | I wrote both answers myself. Claude confirmed the reasoning and pointed out typos and wording to tighten which I fixed. |
+
+| Claude | How to do backtracking with forward checking by hand (D2), and why my first attempt used the wrong variable order. | Claude explained the method, caught the wrong order and the merged row 8, and filled in rows 13 to 15 and the table format. I did rows 1 to 12 myself and checked the rest against my own working. |
+
+| Claude | D3 local search: the simulated annealing probabilities and the N-queens local minimum. | Claude explained the formula and I computed the exponents myself. | 
+
+
+
+
 
 
 
