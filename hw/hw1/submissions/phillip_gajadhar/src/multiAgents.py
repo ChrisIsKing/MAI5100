@@ -12,12 +12,13 @@
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
 
-from util import manhattanDistance
-from game import Directions
-import random, util
+import random
 
-from game import Agent
+import util
+from game import Agent, Directions
 from pacman import GameState
+from util import manhattanDistance
+
 
 class ReflexAgent(Agent):
     """
@@ -74,8 +75,25 @@ class ReflexAgent(Agent):
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        score = successorGameState.getScore()
+
+        # Encourage moving towards food
+        foodList = newFood.asList()
+        if foodList:
+            closestFoodDistance = min(manhattanDistance(newPos, food) for food in foodList)
+            score += 8 / (closestFoodDistance + 1)
+
+        # Avoid nearby ghosts that are not scared
+        for ghost, scaredTime in zip(newGhostStates, newScaredTimes):
+            ghostDistance = manhattanDistance(newPos, ghost.getPosition())
+            if scaredTime == 0 and ghostDistance <= 1:
+                score -= 100
+
+        # Discourage standing still; encourage movement
+        if action == Directions.STOP:
+            score -= 2
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
