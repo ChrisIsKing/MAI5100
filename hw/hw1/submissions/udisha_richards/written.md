@@ -77,9 +77,63 @@ Method, and back-to-back count before and after on `ug_medium`:
 ### D1. Arc consistency by hand
 
 1. Constraint graph:
+**Setup.** Domains start as D4 = {R}, D10 = {G}, and {R, G, B} for every other region. The constraint graph (from `GUYANA_REGIONS`) has 18 edges: 1-2, 1-7, 2-3, 2-7, 3-4, 3-7, 3-10, 4-5, 4-10, 5-6, 5-10, 6-8, 6-9, 6-10, 7-8, 7-10, 8-9, 8-10. [constraint graph is inserted as a pdf in the submissions folder.]
+
 2. AC-3 trace (queue and domain reductions, in order):
+**Queue.** I start with every arc (Xi, Xj), sorted by Xi then Xj. When a revision shrinks Xi, I add (W, Xi) for each neighbour W of Xi except Xj. Arcs that were already revised and re-added later are marked "(again)". Rows marked * remove nothing and were added for completeness.
+
+| # | Arc revised | Values removed | New domain | Arcs added to queue |
+|---|---|---|---|---|
+| 1 | (1,2) | none | D1 = {R,G,B} | none |
+| 2 | (1,7) | none | D1 = {R,G,B} | none |
+| 3 | (2,1) | none | D2 = {R,G,B} | none |
+| 4 | (2,3) | none | D2 = {R,G,B} | none |
+| 5 | (2,7) | none | D2 = {R,G,B} | none |
+| 6 | (3,2)* | none | D3 = {R,G,B} | none |
+| 7 | (3,4) | Red | D3 = {G,B} | (2,3), (7,3), (10,3) |
+| 8 | (3,7) | none | D3 = {G,B} | none |
+| 9 | (3,10) | Green | D3 = {B} | (2,3), (4,3), (7,3) |
+| 10 | (4,3) | none | D4 = {R} | none |
+| 11 | (4,5) | none | D4 = {R} | none |
+| 12 | (4,10) | none | D4 = {R} | none |
+| 13 | (5,4) | Red | D5 = {G,B} | (6,5), (10,5) |
+| 14 | (5,6) | none | D5 = {G,B} | none |
+| 15 | (5,10) | Green | D5 = {B} | (4,5), (6,5) |
+| 16 | (6,5) | Blue | D6 = {R,G} | (8,6), (9,6), (10,6) |
+| 17 | (6,8) | none | D6 = {R,G} | none |
+| 18 | (6,9) | none | D6 = {R,G} | none |
+| 19 | (6,10) | Green | D6 = {R} | (5,6), (8,6), (9,6) |
+| 20 | (7,1) | none | D7 = {R,G,B} | none |
+| 21 | (7,2) | none | D7 = {R,G,B} | none |
+| 22 | (7,3) | Blue | D7 = {R,G} | (1,7), (2,7), (8,7), (10,7) |
+| 23 | (7,8) | none | D7 = {R,G} | none |
+| 24 | (7,10) | Green | D7 = {R} | (1,7), (2,7), (3,7), (8,7) |
+| 25 | (8,6) | Red | D8 = {G,B} | (7,8), (9,8), (10,8) |
+| 26 | (8,7) | none | D8 = {G,B} | none |
+| 27 | (8,9)* | none | D8 = {G,B} | none |
+| 28 | (8,10)* | Green | D8 = {B} | (6,8), (7,8), (9,8) |
+| 29 | (9,6) | Red | D9 = {G,B} | (8,9) |
+| 30 | (9,8) | Blue | D9 = {G} | (6,9) |
+| 31 | (10,3) | none | D10 = {G} | none |
+| 32 | (10,4) | none | D10 = {G} | none |
+| 33 | (10,5) | none | D10 = {G} | none |
+| 34 | (10,6) | none | D10 = {G} | none |
+| 35 | (10,7) | none | D10 = {G} | none |
+| 36 | (10,8) | none | D10 = {G} | none |
+| 37 | (1,7) (again) | Red | D1 = {G,B} | (2,1) |
+| 38 | (2,1) (again) | none | D2 = {R,G,B} | none |
+| 39 | (2,3) (again) | Blue | D2 = {R,G} | (1,2), (7,2) |
+| 40 | (2,7) (again) | Red | D2 = {G} | (1,2), (3,2) |
+| 41 | (1,2) (again) | Green | D1 = {B} | (7,1) |
+| 42 | all remaining arcs | none | no change | none |
+
+**Final domains:** D1 = {B}, D2 = {G}, D3 = {B}, D4 = {R}, D5 = {B}, D6 = {R}, D7 = {R}, D8 = {B}, D9 = {G}, D10 = {G}.
+
 3. What AC-3 alone tells you:
+AC-3 indicates that every domain ends in a single value so AC-3 found the unique colouring with no search needed. Since region 4 and region 10 were given a value initially, this forced a reduction across the map. 
+
 4. Why two colours are impossible:
+Guyana cannot be coloured with two colours because when 3 regions link, e.g. 3, 4 and 10 or 6, 8 and 9, they form a triangle which all border each other. A graph with a triangle needs at least three different colours since they all touch. With only two colours, two of the regions' colours would have to match. Therefore, two colours can never work  for Guyana. 
 
 ### D2. Backtracking with forward checking (R&N 6.8, adapted)
 
@@ -132,6 +186,16 @@ Final colouring:
 | Claude | To give me a feedback on my draft. | Claude explained the structure gave me guiding questions and sentence frames and pointed out gaps in my drafts (for example, I had left out why the graph is complete and what min-conflicts cannot prove). I wrote the reasoning and chose my own conclusion on MAC. Claude then tidied the wording of my final draft and I checked every number against my results table. |
 
 | Claude | To explain how a formulation critique is written. | I chose the two constraints (special accommodations and one exam per student per day) and my idea of a unary check. Claude pointed out that I needed to say which rooms are accessible and that the constraint is hard and I wrote the critique and claude tidied it. |
+
+| Claude | How to do AC-3 by hand for the Guyana colouring (D1): how to set up the queue, what to write in each row, and which arcs to add after a removal. | Claude explained the method and the rule for adding arcs. I drew the constraint graph and worked out the trace myself, row by row. |
+
+| Claude | Checking my AC-3 trace as I sent it page by page. | Claude pointed out errors (the domain for region 4 in the (4,x) rows, the (8,7) row removing Green when it removes nothing, the misaligned New Domain column, the D10 typo, and missing rows such as (3,2)). I corrected my working each time. |
+
+| Claude | Formatting my trace as a markdown table for `written.md`. | Claude turned my handwritten rows into one table and added the missing rows (3,2), (8,9) and (8,10), marked with *. I checked it against my notebook. |
+
+| Claude | Feedback on my answers to D1 parts 3 and 4 (what AC-3 alone tells us, and why two colours are impossible). | I wrote both answers myself. Claude confirmed the reasoning and pointed out typos and wording to tighten which I fixed. |
+
+
 
 
 
