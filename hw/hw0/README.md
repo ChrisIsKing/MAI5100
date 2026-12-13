@@ -484,7 +484,7 @@ Large language models can "plan routes" and "solve puzzles". But are they doing 
 
 The autograder in this repository is a **self-check**. Your final Part A and C grades also include hidden test cases, and your code may be reviewed by hand. The correctness of your implementation, not the autograder's judgement, determines your score.
 
-**Late policy:** Homeworks cannot be turned in late unless an extension is granted at least 24 hours before the deadline.
+**Late policy:** HW0 does not count against your late-day budget. See the [course late policy](../../README.md#late-policy) for later homeworks.
 
 ---
 
