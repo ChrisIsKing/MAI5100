@@ -192,8 +192,44 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         """
         Returns the minimax action using self.depth and self.evaluationFunction
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def alphaBeta(state, agentIndex, depth, alpha, beta):
+            if depth >= self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), Directions.STOP
+
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state), Directions.STOP
+
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+            maximizing = agentIndex == 0
+            bestScore = float('-inf') if maximizing else float('inf')
+            bestAction = actions[0]
+
+            for action in actions:
+                successor = state.generateSuccessor(agentIndex, action)
+                score, _ = alphaBeta(successor, nextAgent, nextDepth, alpha, beta)
+
+                # Q3 keeps exploring when the score equals the bound.
+                if maximizing:
+                    if score > bestScore:
+                        bestScore, bestAction = score, action
+                    if bestScore > beta:
+                        break
+                    alpha = max(alpha, bestScore)
+                else:
+                    if score < bestScore:
+                        bestScore, bestAction = score, action
+                    if bestScore < alpha:
+                        break
+                    beta = min(beta, bestScore)
+
+            return bestScore, bestAction
+
+        _, action = alphaBeta(gameState, self.index, 0, float('-inf'), float('inf'))
+        return action
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
