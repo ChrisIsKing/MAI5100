@@ -146,8 +146,32 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def value(state, agentIndex, depth):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == state.getNumAgents():
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            values = [value(state.generateSuccessor(agentIndex, a), nextAgent, nextDepth)
+              for a in actions]
+
+            if agentIndex == 0:
+                return max(values)
+            return min(values)
+
+        bestAction = None
+        bestValue = float("-inf")
+        for a in gameState.getLegalActions(0):
+            v = value(gameState.generateSuccessor(0, a), 1, 0)
+            if v > bestValue:
+                bestValue = v
+                bestAction = a
+        return bestAction
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
@@ -158,8 +182,7 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         """
         Returns the minimax action using self.depth and self.evaluationFunction
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+       
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
