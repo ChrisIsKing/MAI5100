@@ -177,7 +177,12 @@ Action= From root level1 8->left level2 8->right level3 8->left level4 8
 16, 5,7,9  all pruned 
 
 2. Expectimax root value and action; why Pacman might prefer expectimax:
+Root value= 11
+Action= From root level1 11->middle level2 11->50% chance of chosing either child node
+Pacman might prefer expectimax because it takes into account the probabilistic nature of the game, unlike minimax which assumes worse case scenarios only. 
+
 3. Non-zero-sum games:
+Alpha-Beta pruning is used in zero-sum games to reduce the number of nodes evaluated in the game tree. It assumes one players gain is the other players loss. This is not applicable to non-zero-sum games because the gain of one player is not necessarily the loss of the other player. 
 
 ---
 
