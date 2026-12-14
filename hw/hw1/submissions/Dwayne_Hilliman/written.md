@@ -241,7 +241,7 @@ R10 = 'G' - fixed
 
 MAP of Guyana after based on AC-3 color assignment : 
 
-![Guyana Constraint Graph](Dwayne_Hilliman_constraint_graph_AC-3_Coloring.png)
+
 
 3. What AC-3 alone tells you:
 Answer 
