@@ -239,9 +239,6 @@ R8 = 'B'
 R9 = 'G'
 R10 = 'G' - fixed 
 
-MAP of Guyana after based on AC-3 color assignment : 
-
-
 
 3. What AC-3 alone tells you:
 Answer 
