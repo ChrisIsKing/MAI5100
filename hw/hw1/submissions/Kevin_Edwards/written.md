@@ -172,6 +172,10 @@ The temperature schedule gradually reduces the temperature throughout the search
 ### D4. Game trees
 
 1. Root value, action, and leaves not evaluated:
+Root value= 8
+Action= From root level1 8->left level2 8->right level3 8->left level4 8
+16, 5,7,9  all pruned 
+
 2. Expectimax root value and action; why Pacman might prefer expectimax:
 3. Non-zero-sum games:
 
