@@ -243,8 +243,34 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         All ghosts should be modeled as choosing uniformly at random from their
         legal moves.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def expectimax(state, agentIndex, depth):
+            if depth >= self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), Directions.STOP
+
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state), Directions.STOP
+
+            # Count a full round when the turn returns to Pacman.
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+            scores = []
+            for action in actions:
+                successor = state.generateSuccessor(agentIndex, action)
+                score, _ = expectimax(successor, nextAgent, nextDepth)
+                scores.append(score)
+
+            if agentIndex == 0:
+                bestScore = max(scores)
+                return bestScore, actions[scores.index(bestScore)]
+
+            # Each legal ghost move has equal probability.
+            return sum(scores) / len(scores), None
+
+        _, action = expectimax(gameState, self.index, 0)
+        return action
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
