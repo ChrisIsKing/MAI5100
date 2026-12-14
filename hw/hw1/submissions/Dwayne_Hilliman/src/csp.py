@@ -11,6 +11,7 @@
 # names or signatures of the provided classes and functions.
 
 import random
+from collections import deque
 
 
 class SearchLimitReached(Exception):
@@ -73,17 +74,25 @@ class CSP:
         True if var=value does not conflict with any already-assigned
         neighbor in `assignment` (a dict var -> value).
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        for neighbor in self.neighbors[var]:
+            if neighbor in assignment:
+                if not self.consistent(var, value, neighbor, assignment[neighbor]):
+                    return False
+        return True
 
     def nConflicts(self, var, value, assignment):
         """
         Number of assigned neighbors of var that conflict with var=value.
         Used by min-conflicts and least-constraining-value.
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
-
+        nchecks = 0
+        for neighbor in self.neighbors[var]:
+            if neighbor in assignment:
+                if not self.consistent(var,value, neighbor,assignment[neighbor]):
+                    nchecks+=1
+        return nchecks
+                
+        
     def isSolution(self, assignment):
         """True if every variable is assigned and no constraint is violated."""
         if set(assignment) != set(self.variables):
@@ -112,9 +121,11 @@ def mrv(csp, assignment, domains):
     values left in `domains`. Break ties by the most unassigned neighbors
     (the degree heuristic), then by order in csp.variables.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
-
+    not_assigned = [v for v in csp.variables if v not in assignment]
+    return min(not_assigned, key=lambda var: (len(domains[var]), 
+# the negative of value is taken to make the most unassigned get the least score and win tie breaker
+                                -sum(1 for n in csp.neighbors[var] if n not in assignment)))
+    
 
 def unorderedDomainValues(csp, var, assignment, domains):
     """Values in their current domain order."""
@@ -129,8 +140,19 @@ def lcv(csp, var, assignment, domains):
     b in domains[B], how many (B, b) pairs would become inconsistent.
     Break ties by the original domain order (Python's sort is stable).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def fewest_unasigned(a): 
+        # iniitialize varaible to count the vlaues ruled out on var =  a  
+        rule_out = 0
+        # Check through all neighbors of var = a constraints noting unassigned 
+        for neighbor in csp.neighbors[var]: 
+            if neighbor not in assignment:
+                # check through all b in unassigned neighbor domain B 
+                for b in domains[neighbor]:
+                    if not csp.consistent(var, a, neighbor, b):
+                        # increment counter once inconsistent (ruled out)
+                        rule_out += 1
+        return rule_out #sum of the number of icnonsistency of a 
+    return sorted (domains[var], key = fewest_unasigned) #pass var = a into function to tabulate inconsisteny then sort it 
 
 
 def noInference(csp, var, value, assignment, domains):
@@ -147,39 +169,92 @@ def forwardChecking(csp, var, value, assignment, domains):
     pairs so the caller can undo them, or None if some neighbor's domain
     becomes empty (a dead end).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    # empty list to store vlaues pruned  
+    to_remove= []
+    # checks through unassigned neighbour
+    for neighbor in csp.neighbors[var]:
+        if neighbor not in assignment:
+            for val in list(domains[neighbor]):
+                if not csp.consistent(var, value, neighbor, val):
+                    domains[neighbor].remove(val)
+                    to_remove.append((neighbor, val))
+            if not domains[neighbor]:
+                for remove_var, remove_val in to_remove :
+                    domains[remove_var].append(remove_val)
+                return None
+    return to_remove
 
 
 def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
                        orderValues=unorderedDomainValues, inference=noInference):
-    """
-    Return a complete, consistent assignment (dict var -> value), or None.
+    working_domain = {var: list(vals) for var, vals in csp.domains.items()}
 
-    selectVariable(csp, assignment, domains) -> variable
-    orderValues(csp, var, assignment, domains) -> list of values to try
-    inference(csp, var, value, assignment, domains) -> list of removals or None
+    def backtrack(assignment):
+        if len(assignment) == len(csp.variables):
+            return dict(assignment)
 
-    Keep a working copy of the domains (dict var -> list). Each time you
-    assign a variable, call csp.countAssign(). When you backtrack, undo both
-    the assignment and any domain removals made by inference.
-    """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+        var = selectVariable(csp, assignment, working_domain)
+        for value in orderValues(csp, var, assignment, working_domain):
+            if csp.isConsistentWith(var, value, assignment):
+                assignment[var] = value
+                csp.countAssign()
+
+                # Save exact domain lists (preserving order) before removal
+                saved_domains = {v: list(vals) for v, vals in working_domain.items()}
+                working_domain[var] = [value]
+                removals = inference(csp, var, value, assignment, working_domain)
+                if removals is not None:
+                    result = backtrack(assignment)
+                    if result is not None:
+                        return result
+
+                # Restore exact domain state and original value order on backtrack
+                working_domain.clear()
+                working_domain.update(saved_domains)
+                del assignment[var]
+
+        return None
+
+    return backtrack({})
 
 
+    
+       
 # ---------------------------------------------------------------------------
 # Q7: Arc consistency (AC-3)
 # ---------------------------------------------------------------------------
 
-def revise(csp, domains, Xi, Xj):
+
     """
     Remove every value x from domains[Xi] for which no value y in
     domains[Xj] satisfies the constraint between Xi=x and Xj=y.
     Return True if anything was removed.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    # revise function 
+def revise(csp, domains, Xi, Xj):
+    is_revised = False 
+  #loop over a copy of xi domain
+    for x in domains[Xi][:]:
+        # check to see if at least one value in Xj that meets the constraints 
+        if not any(csp.consistent (Xi, x, Xj, y) for y in domains [Xj]):
+            domains[Xi].remove(x)
+            is_revised = True
+    return is_revised 
+    
+    """# This is alternate implementation of the revise fuction 
+    is_revised = False
+    for x in domains[Xi][:]:
+        supported_value = False
+        for y in domains[Xj]:
+            if x != y:
+                supported_value = True
+                break
+            # remove unsupported value in Xj
+        if not supported_value:
+            domains[Xi].remove(x)
+            is_revised = True
+    return is_revised """
+   
 
 
 def ac3(csp, domains=None, queue=None):
@@ -190,11 +265,29 @@ def ac3(csp, domains=None, queue=None):
     """
     if domains is None:
         domains = csp.domains
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    if queue is None:
+        queue = deque(
+            (Xi, Xj)
+            for Xi in csp.variables
+            for Xj in csp.neighbors[Xi]
+        )
+    else:
+        queue = deque(queue)
+
+    while queue:
+        Xi, Xj = queue.popleft()
+        if revise(csp, domains, Xi, Xj):
+            if len(domains[Xi]) == 0:
+                return False
+    # add neighbors of Xi except the arc in question and any alreadt in the queue (no duplicates)
+            for Xk in csp.neighbors[Xi]:
+                if Xk != Xj and (Xk, Xi) not in queue:
+                    queue.append((Xk, Xi))
+
+    return True
 
 
-def mac(csp, var, value, assignment, domains):
+def mac(csp, var, value, assignment, domains ):
     """
     Maintaining arc consistency: an inference function for
     backtrackingSearch. After var=value, restrict domains[var] to [value],
@@ -207,8 +300,42 @@ def mac(csp, var, value, assignment, domains):
     returning None, so `domains` is exactly as it was before the call.
     (forwardChecking follows the same contract.)
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    removals = []
+
+    # 1. Restrict domains[var] to [value] and record removed values
+    for v in domains[var][:]:
+        if v != value:
+            domains[var].remove(v)
+            removals.append((var, v))
+
+    # 2. Initialize queue with arcs (B, var) for unassigned neighbors B of var
+    queue = deque((B, var) for B in csp.neighbors[var] if B not in assignment)
+    in_queue = set(queue)
+
+    # 3. Run AC-3 loop
+    while queue:
+        Xi, Xj = queue.popleft()
+        in_queue.discard((Xi,Xj))
+        #take snapshot before pruning of domains[Xi]
+        snap_shot_before = list(domains[Xi])
+        if revise(csp, domains, Xi, Xj):
+        #Loop through the snapshot domain rather than revised
+            for x in snap_shot_before:
+                if x not in domains[Xi]:
+                # Failure: restore all removed values before returning None
+                    removals.append((Xi,x))
+            if not domains[Xi]:
+                for v, val in removals:
+                        domains[v].append(val)
+                return None
+            # Add arcs (Xk, Xi) for unassigned neighbors Xk of Xi (except Xj) and checking Xk not in assignment
+            for Xk in csp.neighbors[Xi]:
+                if Xk != Xj and (Xk, Xi) not in in_queue and Xk not in assignment:
+                    queue.append((Xk, Xi))
+                    in_queue.add ((Xk,Xi))
+
+    return removals
+
 
 
 # ---------------------------------------------------------------------------
@@ -227,9 +354,41 @@ def minConflicts(csp, maxSteps=10000, seed=0):
     assignment, including the initial ones.
     """
     rng = random.Random(seed)
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    random_assignment = {}
 
+    # random value assigned from csp.domains
+    for var in csp.variables:
+        random_assignment[var] = rng.choice(csp.domains[var])
+        csp.countAssign()
+
+    # Loop maxStemps times Iteratively repair conflicted variables
+    for _ in range(maxSteps):
+        # Find all variables currently with a minimum of one conflict
+        conflicted = [ 
+            var for var in csp.variables 
+            if csp.nConflicts(var, random_assignment[var], random_assignment) > 0
+            ]
+        # returns the assignment as a solution if has no conflicting variables 
+        if not conflicted:
+            return random_assignment
+
+        # from the conflicted set of variables pic one at random
+        var = rng.choice(conflicted)
+
+        # initialize variable with highest bound to assure least or mininize conflics 
+        min_conflicts = float('inf')
+        best_values = []
+        # Find all values in domain of var that minimize nConflicts
+        for val in csp.domains[var]:
+            conflicts = csp.nConflicts(var, val, random_assignment)
+            if conflicts < min_conflicts:
+                min_conflicts = conflicts
+                best_values = [val]
+            elif conflicts == min_conflicts:
+                best_values.append(val)
+        # Assign the best value (breaking ties randomly) and count the assignment
+        random_assignment[var] = rng.choice(best_values)
+        csp.countAssign()
 
 # ---------------------------------------------------------------------------
 # Example problems (provided)

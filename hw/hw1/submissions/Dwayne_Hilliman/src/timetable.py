@@ -12,7 +12,7 @@
 import json
 import os
 import time
-
+import csp
 import csp as cspmod
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -82,9 +82,89 @@ def loadInstance(name):
 
 def buildCSP(data):
     """Return a csp.CSP for this instance, with makeNodeConsistent() already applied."""
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+   
+    # create domains from /data as per timetable.py 
+    courses = data.courses
+    slots = data.slots
+    rooms = data.rooms 
+   
+    # assign list of course number (course.keys() to variable variables)
+    # Schedule high-enrolment courses first on MRV ties
+    variables = sorted(
+        courses.keys(),
+          key=lambda c: (
+            len(slots) - len(data.unavailable.get(courses[c]["lecturer"], [])),
+            -len(data.clashes.get(c, ())),
+            -courses[c]["enrolment"],
+        ),
+    )
 
+    
+    #  from data.students build a set of enrolled students
+   # student_set = {c: set() for c in variables}
+   # for student, enrolled_courses in data.students.items():
+    #    for c in enrolled_courses:
+     #       if c in student_set:
+     #           student_set[c].add(student)
+   
+    #define domains as per (slot,room) using course code (variables) 
+    sorted_rooms = sorted(rooms, key=lambda r: rooms[r])
+    domain_values = [(slot, room) for slot in slots for room in sorted_rooms]
+    domains = {c:list(domain_values) for c in variables}
+   
+    # Define Neighbors based on on H2 constraint that is applied to every course
+    # Each course is a neighbor of the other  
+    neighbors = {c:[ other_c for other_c in variables if other_c != c]
+    for c in variables}
+   
+    # Define a unary function to apply contraints H3 and H4
+    def unary_constraint (course,value):
+        slot, room = value
+        course_info = courses[course]
+   
+    # H3 course enrolment must fit room capacity 
+        if course_info ['enrolment'] > rooms[room]:
+            return False 
+    
+    #look for course lecturer before applying H4
+        #course_lecturer = course_info['lecturer']
+    # H4 course cannot be in a slot where lecture is unavailable
+        if slot in data.unavailable.get(course_info['lecturer'], []):
+            return False 
+        return True 
+    
+    # Define a binary function to apply constraints H1, H2 and H5
+    def binary_constraint(course_1, value_1, course_2, value_2):
+        slot1, room1 = value_1
+        slot2, room2 = value_2
+
+    # H2 two courses cannot use same room in same slot 
+        if slot1 == slot2 and room1 == room2: 
+            return False
+
+    # should check other constraints affected by same slots 
+        if slot1 == slot2: 
+    
+    # H1 two courses that share a student must be in different slot 
+            if course_2 in data.clashes.get(course_1, ()) or course_1 in data.clashes.get(course_2, ()):
+                return False
+            course_info1 = courses[course_1] 
+            course_info2 = courses[course_2]
+   
+    # H5 two courses with same lecturer must be in different slots 
+            if course_info1 ['lecturer'] == course_info2['lecturer']:
+             return False 
+   
+        return True
+    
+    # Create an instance of the problem by assingning the csp package to a varialbe 
+    timetable_problem = csp.CSP(variables, domains, neighbors, binary_constraint, unary_constraint)
+    
+    # checks entire timetable based on Unary constraints to all nodes consistent 
+    timetable_problem.makeNodeConsistent()
+
+    return timetable_problem
+        
 
 # ---------------------------------------------------------------------------
 # Provided: validation and scoring

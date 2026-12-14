@@ -73,9 +73,34 @@ class ReflexAgent(Agent):
         newFood = successorGameState.getFood()
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
+        score = successorGameState.getScore()
+        foodList = newFood.asList()
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        #This conditional block check for food Incentives of pacman
+        # check for presence of a food pellet 
+        if foodList:
+            # calculates the distance of closest food pillet
+            minFoodDist = min(manhattanDistance(newPos, food) for food in foodList)
+           # reciprocal reward formula to give pacman best reward and keep moving closer to ther dots 
+            score += 10.0 / (minFoodDist + 1)
+            # avoid pacman from hovering in eating last food pellet
+            score -= 0.0 * len(foodList)
+
+        # code implemented to deal with Ghost
+        # loop to check every ghost
+        for ghost in newGhostStates: # collecte the currect position (x, y) of ghost 
+            ghostPos = ghost.getPosition() # computes distance of pacman from ghost
+            ghost_dist = manhattanDistance(newPos, ghostPos) #check to ensure timer is above zero making ghost eadable 
+        if ghost.scaredTimer > 0: #avoid division by 0 if pacman hits ghost at ghost_dist = 0
+            if ghost_dist > 0:
+                    # increase score
+                score += 2000.0 / ghost_dist
+            else:
+                if ghost_dist < 2: # if ghost is close to pacman
+                        return -float('inf') # flag as deadly move
+                score -= 8.0 / ghost_dist #penalty to avoid pacman from getting too close to ghost
+      #  print ("Value", newGhostStates)
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
@@ -114,6 +139,7 @@ class MinimaxAgent(MultiAgentSearchAgent):
 
     def getAction(self, gameState: GameState):
         """
+        
         Returns the minimax action from the current gameState using self.depth
         and self.evaluationFunction.
 
@@ -135,8 +161,51 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        
+        def minimax(agentIndex, depth, state):
+        # Define the base case for the game to avoid continuous loop of the min and max functions
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+        # check to see how many valid moves pacman have left, if none EvaluationFunciton ceates one
+            legalMoves = state.getLegalActions(agentIndex)
+            if not legalMoves:
+                return self.evaluationFunction(state)
+
+        # Determine the turn for pacman and ghosts to move only when nextAgent==0 means pacman turn again and depth increaases by 1
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+        # Maximizer to make pacman run will stop when finish when not legal moves left 
+            if agentIndex == 0:
+                #start from lowest possible score and move up
+                bestScore = float('-inf')
+                for action in legalMoves:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    score = minimax(nextAgent, nextDepth, successor)
+                    bestScore = max(bestScore, score)
+                return bestScore
+
+        # Minimizer to make the ghost chase after packman with agentIndex >= 1
+            else:
+        # start from highest possible score and move down
+                bestScore = float('inf')
+                for action in legalMoves:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    score = minimax(nextAgent, nextDepth, successor)
+                    bestScore = min(bestScore, score)
+                return bestScore
+    # pacman makes a decision to move and take the best action based on bestscore 
+        bestAction = None
+        bestScore = float('-inf')
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+            score = minimax(1, 0, successor)
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+        return bestAction   
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
@@ -148,8 +217,67 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         Returns the minimax action using self.depth and self.evaluationFunction
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # define alphabeta function with 2 additional variables 'alpha and 'beta'
+        def alphabeta(agentIndex, depth, state,alpha, beta):
+        # Define the base case for the game to avoid continuous loop of the min and max functions
+            if state.isWin() or state.isLose() or depth == self.depth:
+                    return self.evaluationFunction(state)
+        # check to see how many valid moves pacman have left, if none EvaluationFunciton ceates one
+            legalActions = state.getLegalActions(agentIndex)
+            if not legalActions:
+                return self.evaluationFunction(state)
+        
+        # Determine the turn for pacman and ghosts to move only when nextAgent==0 means pacman turn again and depth increaases by 1
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+        
+        # Maximizer to make pacman run in a direction based on alphabeta pruning of its legalActions left 
+            if agentIndex == 0:
+                value = float('-inf')
+                for action in legalActions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                   # try to predict the best move of ghost using alphabeta
+                    value = max(value, alphabeta(nextAgent, nextDepth, successor, alpha, beta))
+                    if value > beta: 
+                        return value
+                    alpha = max(alpha, value)  
+                return value 
+        
+            # Minimizer (Ghosts: agentIndex >= 1)
+            else:
+                value = float('inf')
+                for action in legalActions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    value = min(value, alphabeta(nextAgent, nextDepth, successor, alpha, beta))
+                    if value < alpha: 
+                        return value 
+                    beta = min (beta, value)
+                return value
+                            
+            # Root call: Pacman (agentIndex 0) chooses the action with the highest minimax score
+        bestAction = None
+        bestScore = float('-inf')
+        alpha = float('-inf') # pacman best option overall 
+        beta = float('inf') # the worse move for the ghost to pacman's benefit 
+    
+        # Determine the turn for pacman and ghosts to move only when nextAgent==0 means pacman turn again and depth increaases by 1
+        nextAgent = 1 % gameState.getNumAgents()
+        nextDepth = 1 if nextAgent == 0 else 0
 
+        # The alphabeta pruning to determine pacman best move 
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+            score = alphabeta(nextAgent, nextDepth, successor,alpha, beta)
+          # update score and action if guarantees move better that present move
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+                #directly checks the move action and prunes once not better than present action 
+            if bestScore > beta:
+                return bestAction
+            # always updates alpha with the best score prunning in the process
+            alpha = max(alpha, bestScore)
+        return bestAction   
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
       Your expectimax agent (question 4)
@@ -163,7 +291,62 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         legal moves.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+class ExpectimaxAgent(MultiAgentSearchAgent):
+    """
+      Your expectimax agent (question 4)
+    """
+
+    def getAction(self, gameState):
+        """
+        Returns the expectimax action using self.depth and self.evaluationFunction
+
+        All ghosts should be modeled as choosing uniformly at random from their
+        legal moves.
+        """
+        def expectimax(agentIndex, depth, state):
+            # Base case: game over or max depth reached
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            legalActions = state.getLegalActions(agentIndex)
+            if not legalActions:
+                return self.evaluationFunction(state)
+
+            # Determine next agent and increment depth only when wrapping back to Pacman
+            nextAgent = (agentIndex + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            # Pacman's turn (Max node)
+            if agentIndex == 0:
+                bestValue = float('-inf')
+                for action in legalActions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    bestValue = max(bestValue, expectimax(nextAgent, nextDepth, successor))
+                return bestValue
+
+            # Ghost's turn (Chance / Expectation node)
+            else:
+                expectedValue = 0.0
+                probability = 1.0 / len(legalActions)
+                for action in legalActions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    expectedValue += probability * expectimax(nextAgent, nextDepth, successor)
+                return expectedValue
+
+        # Root level: Pacman picks the action with the highest expected value
+        bestAction = None
+        bestScore = float('-inf')
+        nextAgent = 1 % gameState.getNumAgents()
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+            score = expectimax(nextAgent, nextDepth, successor)
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+        return bestAction
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
@@ -173,7 +356,58 @@ def betterEvaluationFunction(currentGameState: GameState):
     DESCRIPTION: <write something here so we know what you did>
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+def betterEvaluationFunction(currentGameState):
+    """
+    Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
+    evaluation function (question 5).
+
+    DESCRIPTION: Combines the current game score with inverse distances to the
+    closest food, active capsules, and scared ghosts, while applying a heavy
+    penalty when an active ghost is within striking distance.
+    """
+    if currentGameState.isWin():
+        return float('inf')
+    if currentGameState.isLose():
+        return float('-inf')
+
+    pacmanPos = currentGameState.getPacmanPosition()
+    foodList = currentGameState.getFood().asList()
+    ghostStates = currentGameState.getGhostStates()
+    capsules = currentGameState.getCapsules()
+
+    # Start with the built-in game score (rewards eating food/ghosts and penalizes time)
+    score = currentGameState.getScore()
+
+    # 1. Food: reward being close to the nearest food pellet and having fewer pellets left
+    if foodList:
+        minFoodDist = min(manhattanDistance(pacmanPos, food) for food in foodList)
+        score += 10.0 / minFoodDist
+        score -= 4.0 * len(foodList)
+
+    # 2. Capsules: encourage grabbing power pellets when available
+    if capsules:
+        minCapsuleDist = min(manhattanDistance(pacmanPos, cap) for cap in capsules)
+        score += 15.0 / minCapsuleDist
+        score -= 20.0 * len(capsules)
+
+    # 3. Ghosts: chase scared ghosts for bonus points, avoid active ghosts
+    for ghost in ghostStates:
+        ghostPos = ghost.getPosition()
+        dist = manhattanDistance(pacmanPos, ghostPos)
+
+        if ghost.scaredTimer > 0:
+            # Chase scared ghost if Pacman can reach it before the timer runs out
+            if dist > 0 and dist < ghost.scaredTimer:
+                score += 200.0 / dist
+        else:
+            # Danger zone: penalize getting too close to an active ghost
+            if dist <= 1:
+                score -= 500.0
+            elif dist <= 3:
+                score -= 50.0 / dist
+
+    return score
+
 
 # Abbreviation
 better = betterEvaluationFunction
