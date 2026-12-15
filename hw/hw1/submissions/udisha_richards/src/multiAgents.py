@@ -181,8 +181,49 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
     def getAction(self, gameState: GameState):
         """
         Returns the minimax action using self.depth and self.evaluationFunction
+    
         """
-       
+        def value(state, agentIndex, depth, alpha, beta):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == state.getNumAgents():
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            if agentIndex == 0:  # Pacman: MAX
+                v = float("-inf")
+                for a in state.getLegalActions(agentIndex):
+                    child = state.generateSuccessor(agentIndex, a)
+                    v = max(v, value(child, nextAgent, nextDepth, alpha, beta))
+                    if v > beta:
+                        return v
+                    alpha = max(alpha, v)
+                return v
+
+            v = float("inf")  # ghost: MIN
+            for a in state.getLegalActions(agentIndex):
+                child = state.generateSuccessor(agentIndex, a)
+                v = min(v, value(child, nextAgent, nextDepth, alpha, beta))
+                if v < alpha:
+                    return v
+                beta = min(beta, v)
+            return v
+
+        alpha = float("-inf")
+        beta = float("inf")
+        bestAction = None
+        bestValue = float("-inf")
+        for a in gameState.getLegalActions(0):
+            v = value(gameState.generateSuccessor(0, a), 1, 0, alpha, beta)
+            if v > bestValue:
+                bestValue = v
+                bestAction = a
+            alpha = max(alpha, v)
+        return bestAction
+    
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
