@@ -193,3 +193,10 @@ Alpha-Beta pruning is used in zero-sum games to reduce the number of nodes evalu
 | Codex | Work through the AC-3 trace in D1.2. | Codex generated a separate study example showing the queue and domain reductions. |
 | Codex | Explain and implement the Q1 reflex agent. | Codex wrote the evaluation function and tested it with the Pacman framework. |
 | Codex | Implement Q2 minimax. | Codex wrote and tested the recursive search for Pacman and multiple ghosts. |
+| Codex | Implement Q3 alpha-beta pruning. | Codex implemented and tested the search with multiple ghosts and strict pruning conditions. |
+| Codex | Implement Q4 expectimax. | Codex wrote and tested the search that averages the scores of each ghost’s legal moves. |
+| Codex | Implement Q5. | Codex wrote and tested a state evaluation function using maze distances, food, capsules and ghost timers. |
+| Codex | Implement Q6 backtracking and forward checking. | Codex wrote and tested consistency checks, recursive search, MRV, LCV and forward checking. |
+| Codex | Implement and test Q7 arc consistency. | Codex wrote and tested revise, AC-3 and MAC for backtracking. |
+| Codex | Implement Q8 min-conflicts local search. | Codex implemented seeded random assignments and conflict repairs, then tested the solver. |
+| Codex | Implement Q9 exam timetabling. | Codex modelled all five hard constraints and tested the model with the autograder and ug_small. |

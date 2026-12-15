@@ -12,6 +12,7 @@
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
 
+from collections import deque
 from util import manhattanDistance
 from game import Directions
 import random, util
@@ -182,8 +183,45 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         """
         Returns the minimax action using self.depth and self.evaluationFunction
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def search(state, agent, depth, alpha, beta):
+            if depth >= self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), Directions.STOP
+
+            actions = state.getLegalActions(agent)
+            if not actions:
+                return self.evaluationFunction(state), Directions.STOP
+
+            # Count a full round only when Pacman gets the next turn.
+            nextAgent = (agent + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+            maximizing = agent == 0
+            bestScore = float("-inf") if maximizing else float("inf")
+            bestAction = actions[0]
+
+            # Generate moves one at a time so we can skip pruned branches.
+            for action in actions:
+                successor = state.generateSuccessor(agent, action)
+                score, _ = search(successor, nextAgent, nextDepth, alpha, beta)
+
+                # Q3 requires exploring ties, so both cutoffs are strict.
+                if maximizing:
+                    if score > bestScore:
+                        bestScore, bestAction = score, action
+                    if bestScore > beta:
+                        break
+                    alpha = max(alpha, bestScore)
+                else:
+                    if score < bestScore:
+                        bestScore, bestAction = score, action
+                    if bestScore < alpha:
+                        break
+                    beta = min(beta, bestScore)
+
+            return bestScore, bestAction
+
+        _, bestAction = search(gameState, 0, 0, float("-inf"), float("inf"))
+        return bestAction
+
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
@@ -197,18 +235,85 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         All ghosts should be modeled as choosing uniformly at random from their
         legal moves.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def expectimax(state, agent, depth):
+            if depth >= self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), Directions.STOP
+
+            actions = state.getLegalActions(agent)
+            if not actions:
+                return self.evaluationFunction(state), Directions.STOP
+
+            # A round ends after Pacman and all ghosts have moved.
+            nextAgent = (agent + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            scores = []
+            for action in actions:
+                successor = state.generateSuccessor(agent, action)
+                score, _ = expectimax(successor, nextAgent, nextDepth)
+                scores.append(score)
+
+            if agent == 0:
+                # Pacman chooses the move with the highest expected score.
+                bestScore = max(scores)
+                return bestScore, actions[scores.index(bestScore)]
+
+            # Each ghost move is equally likely, so average all outcomes.
+            return sum(scores) / len(scores), None
+
+        _, bestAction = expectimax(gameState, 0, 0)
+        return bestAction
+
 
 def betterEvaluationFunction(currentGameState: GameState):
-    """
-    Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
-    evaluation function (question 5).
+    """Reward progress toward food, power capsules and edible ghosts.
 
-    DESCRIPTION: <write something here so we know what you did>
+    Use a breadth-first search to measure walking distance around walls.
+    A capsule is most useful when no ghost is currently edible.
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    score = currentGameState.getScore()
+    if currentGameState.isWin() or currentGameState.isLose():
+        return score
+
+    position = currentGameState.getPacmanPosition()
+    food = currentGameState.getFood()
+    capsules = currentGameState.getCapsules()
+    walls = currentGameState.getWalls()
+
+    # Search one step at a time until we reach the closest target.
+    def nearestDistance(targets):
+        queue = deque([(position, 0)])
+        visited = {position}
+        while queue:
+            (x, y), distance = queue.popleft()
+            if (x, y) in targets:
+                return distance
+            for step in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+                if step not in visited and not walls[step[0]][step[1]]:
+                    visited.add(step)
+                    queue.append((step, distance + 1))
+        return 0
+
+    # Reward eating capsules and give a small bonus for nearby food.
+    score -= 30 * len(capsules)
+    score += 8 / (1 + nearestDistance(set(food.asList())))
+
+    edible = set()
+    for ghost in currentGameState.getGhostStates():
+        ghostPos = ghost.getPosition()
+        distance = manhattanDistance(position, ghostPos)
+        if ghost.scaredTimer > distance:
+            edible.add(util.nearestPoint(ghostPos))
+        elif ghost.scaredTimer <= 1 and distance <= 2:
+            score -= 80 if distance <= 1 else 8
+
+    # Prefer catching a scared ghost before using another capsule.
+    if edible:
+        score += 60 - 6 * nearestDistance(edible)
+    elif capsules:
+        score += 70 - 4 * nearestDistance(capsules)
+
+    return score
 
 # Abbreviation
 better = betterEvaluationFunction
