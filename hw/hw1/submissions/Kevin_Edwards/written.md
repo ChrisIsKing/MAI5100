@@ -191,3 +191,5 @@ Alpha-Beta pruning is used in zero-sum games to reduce the number of nodes evalu
 | Tool | What I asked | How I used the answer |
 |---|---|---|
 | Codex | Work through the AC-3 trace in D1.2. | Codex generated a separate study example showing the queue and domain reductions. |
+| Codex | Explain and implement the Q1 reflex agent. | Codex wrote the evaluation function and tested it with the Pacman framework. |
+| Codex | Implement Q2 minimax. | Codex wrote and tested the recursive search for Pacman and multiple ghosts. |

@@ -53,29 +53,38 @@ class ReflexAgent(Agent):
         return legalMoves[chosenIndex]
 
     def evaluationFunction(self, currentGameState: GameState, action):
-        """
-        Design a better evaluation function here.
+        """Score one possible move using food and ghost distances."""
+        successor = currentGameState.generatePacmanSuccessor(action)
+        if successor.isWin():
+            return float("inf")
+        if successor.isLose():
+            return float("-inf")
 
-        The evaluation function takes in the current and proposed successor
-        GameStates (pacman.py) and returns a number, where higher numbers are better.
+        position = successor.getPacmanPosition()
+        score = successor.getScore()
 
-        The code below extracts some useful information from the state, like the
-        remaining food (newFood) and Pacman position after moving (newPos).
-        newScaredTimes holds the number of moves that each ghost will remain
-        scared because of Pacman having eaten a power pellet.
+        # Eating a pellet already earns 10 points. Give a smaller bonus
+        # for getting closer to the next one.
+        food = successor.getFood().asList()
+        if food:
+            nearestFood = min(manhattanDistance(position, dot) for dot in food)
+            score += 5 / (nearestFood + 1)
 
-        Print out these variables to see what you're getting, then combine them
-        to create a masterful evaluation function.
-        """
-        # Useful information you can extract from a GameState (pacman.py)
-        successorGameState = currentGameState.generatePacmanSuccessor(action)
-        newPos = successorGameState.getPacmanPosition()
-        newFood = successorGameState.getFood()
-        newGhostStates = successorGameState.getGhostStates()
-        newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
+        for ghost in successor.getGhostStates():
+            distance = manhattanDistance(position, ghost.getPosition())
+            if ghost.scaredTimer > distance:
+                score += 12 / (distance + 1)
+            elif ghost.scaredTimer <= 1:
+                # A ghost one step away could catch Pacman on its turn.
+                if distance <= 1:
+                    score -= 100
+                elif distance <= 2:
+                    score -= 3
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        if action == Directions.STOP:
+            score -= 2
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
@@ -135,8 +144,34 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def minimax(state, agent, depth):
+            """Return the best score and action for the agent whose turn it is."""
+            if depth >= self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), Directions.STOP
+
+            actions = state.getLegalActions(agent)
+            if not actions:
+                return self.evaluationFunction(state), Directions.STOP
+
+            # A round ends when the turn comes back to Pacman.
+            nextAgent = (agent + 1) % state.getNumAgents()
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            # Pacman maximizes the score. Each ghost minimizes it.
+            choose = max if agent == 0 else min
+
+            def actionScore(action):
+                successor = state.generateSuccessor(agent, action)
+                score, _ = minimax(successor, nextAgent, nextDepth)
+                return score
+
+            # Evaluate each move once and keep the first move in a tie.
+            scores = [(actionScore(action), action) for action in actions]
+            return choose(scores, key=lambda pair: pair[0])
+
+        _, bestAction = minimax(gameState, 0, 0)
+        return bestAction
+
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
