@@ -274,13 +274,29 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
-    Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
-    evaluation function (question 5).
-
-    DESCRIPTION: <write something here so we know what you did>
+    Reward progress toward clearing the board and approaching nearby food.
+    Avoid active ghosts and pursue scared ghosts while there is time to reach them.
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    score = currentGameState.getScore()
+    if currentGameState.isWin() or currentGameState.isLose():
+        return score
+
+    position = currentGameState.getPacmanPosition()
+    food = currentGameState.getFood().asList()
+    score -= 4 * len(food)
+    score -= 15 * len(currentGameState.getCapsules())
+    if food:
+        closestFood = min(manhattanDistance(position, pellet) for pellet in food)
+        score += 10 / (closestFood + 1)
+
+    for ghost in currentGameState.getGhostStates():
+        distance = manhattanDistance(position, ghost.getPosition())
+        if ghost.scaredTimer > distance:
+            score += 20 / (distance + 1)
+        elif ghost.scaredTimer == 0 and distance <= 1:
+            score -= 100
+
+    return score
 
 # Abbreviation
 better = betterEvaluationFunction
