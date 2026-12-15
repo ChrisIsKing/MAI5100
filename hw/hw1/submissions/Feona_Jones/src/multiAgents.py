@@ -166,8 +166,59 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        
+        numAgents = gameState.getNumAgents()
+
+        def minimax(state, depth, agentIndex):
+            # Stop searching at the depth limit or end of game
+            if depth == self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Determine whose turn comes next
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            values = []
+
+            for action in actions:
+                successor = state.generateSuccessor(
+                    agentIndex, action
+                )
+                value = minimax(
+                    successor, nextDepth, nextAgent
+                )
+                values.append(value)
+
+            # Pacman maximizes; ghosts minimize
+            if agentIndex == 0:
+                return max(values)
+            else:
+                return min(values)
+
+        bestScore = float("-inf")
+        bestAction = Directions.STOP
+
+        for action in gameState.getLegalActions(0):
+            successor = gameState.generateSuccessor(0, action)
+
+            nextAgent = 1 % numAgents
+            nextDepth = 1 if nextAgent == 0 else 0
+
+            score = minimax(
+                successor, nextDepth, nextAgent
+            )
+
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+
+        return bestAction
+
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
