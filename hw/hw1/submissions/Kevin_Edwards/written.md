@@ -8,9 +8,19 @@
 ## Autograder output
 
 Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
-
-```
-```
+Provisional grades
+==================
+Question q1: 4/4
+Question q2: 5/5
+Question q3: 5/5
+Question q4: 5/5
+Question q5: 6/6
+Question q6: 6/6
+Question q7: 5/5
+Question q8: 4/4
+Question q9: 8/8
+------------------
+Total: 48/48
 
 ---
 
@@ -20,18 +30,35 @@ Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 
 | Instance | Solver | Solved | Assignments | Checks | ms | Back-to-back |
 |---|---|---|---|---|---|---|
-| ug_tiny | plain backtracking | | | | | |
-| ug_tiny | MRV | | | | | |
-| ug_tiny | MRV + LCV | | | | | |
-| ug_tiny | MRV + forward checking | | | | | |
-| ug_tiny | MRV + MAC | | | | | |
-| ug_tiny | min-conflicts | | | | | |
-| ug_small | ... | | | | | |
-| ug_medium | ... | | | | | |
+| ug_tiny | plain backtracking | True| 8| 147| 0|7 |
+| ug_tiny | MRV |True |8 |138|0 |7 |
+| ug_tiny | MRV + LCV | True|8 |7050 |0.5 |7 |
+| ug_tiny | MRV + forward checking | True|8 |385 |0.2 |5 |
+| ug_tiny | MRV + MAC | True|8 |2358 |0.6 |5 |
+| ug_tiny | min-conflicts | True|16 |1205 |0.1 |8 |
+| ug_small | plain backtracking | gave up |  50001 | 14437648 | 1212.3| -|
+| ug_small |MRV  |gave up |50001 | 17815073 | 1548.5 |-|
+| ug_small |MRV + LCV | gave up | 50001 | 85305410 | 6320.6 | - |
+| ug_small |MRV + forward checking | True | 20 | 4538 | 0.6 | 45|
+| ug_small |MRV + MAC  | True | 20 | 66418 | 13.9 |45 |
+| ug_small |min-conflicts |True | 154 | 141540 | 12.6 | 100 |
+| ug_medium | plain backtracking | gave up | 50001 | 17080278 | 1386.7 | - |
+| ug_medium | MRV | True | 28 | 5584 | 1.0 | 77
+| ug_medium | MRV + LCV  | True  | 28 | 1101224 | 67.6 | 87
+| ug_medium | MRV + forward checking | True | 28 | 11463 | 1.5 | 63
+| ug_medium | MRV + MAC | True | 28 | 254124 | 50.1 | 63
+| ug_medium | min-conflicts | True | 338 | 628277 | 49.9 | 112
 
 ### C2.2 Analysis
+For ug_tiny, MRV made the biggest improvement in search efficiency. MRV prioritises courses with fewer available combinations, reducing the likelihood of conflicting assignments. However, because ug_tiny contains only eight courses, plain backtracking already solves it without backtracking.
 
+For ug_small, MRV + Forward checking made the biggest improvement in search efficiency. some scheduling choices leaves dead ends. Forward checking made the biggest difference by removing incompatible calues early
+
+Min-conflicts starts with a complete random timetable and repeatedly repairs conflicts by selecting a conflicted course and moving it to a slot–room combination that minimises violations.
+
+Min conflict can not prove that a problem has no solution since it can get trapped in a local minimum. Backtracking on the other hand can prove that a problem has no solution since it cn exhaustively searches the entire search space 
 ### C2.3 Formulation critique
+I would implement the limit of one exam per student per day as a hard constraint, since any timetable that violates this requirement would be considered invalid. The current model prevents courses that share students from being scheduled in the same time slot. I would extend this constraint to prevent them from being scheduled on the same day, regardless of whether the exam is in the morning or afternoon.
 
 ### Bonus: improveTimetable (optional)
 
@@ -190,13 +217,6 @@ Alpha-Beta pruning is used in zero-sum games to reduce the number of nodes evalu
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| Codex | Work through the AC-3 trace in D1.2. | Codex generated a separate study example showing the queue and domain reductions. |
-| Codex | Explain and implement the Q1 reflex agent. | Codex wrote the evaluation function and tested it with the Pacman framework. |
-| Codex | Implement Q2 minimax. | Codex wrote and tested the recursive search for Pacman and multiple ghosts. |
-| Codex | Implement Q3 alpha-beta pruning. | Codex implemented and tested the search with multiple ghosts and strict pruning conditions. |
-| Codex | Implement Q4 expectimax. | Codex wrote and tested the search that averages the scores of each ghost’s legal moves. |
-| Codex | Implement Q5. | Codex wrote and tested a state evaluation function using maze distances, food, capsules and ghost timers. |
-| Codex | Implement Q6 backtracking and forward checking. | Codex wrote and tested consistency checks, recursive search, MRV, LCV and forward checking. |
-| Codex | Implement and test Q7 arc consistency. | Codex wrote and tested revise, AC-3 and MAC for backtracking. |
-| Codex | Implement Q8 min-conflicts local search. | Codex implemented seeded random assignments and conflict repairs, then tested the solver. |
-| Codex | Implement Q9 exam timetabling. | Codex modelled all five hard constraints and tested the model with the autograder and ug_small. |
+| Codex | explain to me what the reflexagent is doing in the multiagents.py| Codex gave me a detailed explanation of the reflexagent and how it works. Then i had it implement some more parameters 
+
+| Codex | explain to me what the reflexagent is doing in the multiagents.py| Codex gave me a detailed explanation of the reflexagent and how it works. Then i had it implement some more parameters 
