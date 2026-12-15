@@ -129,9 +129,96 @@ reduction. Both schedules had zero hard-constraint violations.
 ### D1. Arc consistency by hand
 
 1. Constraint graph:
+
+Variables are the 10 regions. Region 4 (Demerara-Mahaica) starts with domain {Red} and Region 10 (Upper Demerara-Berbice) starts with domain {Green}. Every other region starts with {Red, Green, Blue}. The constraint on every edge is that the two regions must have different colours.
+
+| # | Region | Borders |
+|---|---|---|
+| 1 | Barima-Waini | 2, 7 |
+| 2 | Pomeroon-Supenaam | 1, 3, 7 |
+| 3 | Essequibo Islands-West Demerara | 2, 4, 7, 10 |
+| 4 | Demerara-Mahaica | 3, 5, 10 |
+| 5 | Mahaica-Berbice | 4, 6, 10 |
+| 6 | East Berbice-Corentyne | 5, 8, 9, 10 |
+| 7 | Cuyuni-Mazaruni | 1, 2, 3, 8, 10 |
+| 8 | Potaro-Siparuni | 6, 7, 9, 10 |
+| 9 | Upper Takutu-Upper Essequibo | 6, 8 |
+| 10 | Upper Demerara-Berbice | 3, 4, 5, 6, 7, 8 |
+
+There are 18 edges: 1-2, 1-7, 2-3, 2-7, 3-4, 3-7, 3-10, 4-5, 4-10, 5-6, 5-10, 6-8, 6-9, 6-10, 7-8, 7-10, 8-9, 8-10.
+
+Each edge gives two arcs, so there are 36 arcs in total.
+![alt text](guyana_regions_constraint_graph.png)
+
 2. AC-3 trace (queue and domain reductions, in order):
+
+**Initial queue (36 arcs):**
+(1,7) (1,2) (2,1) (2,7) (2,3) (3,7) (3,4) (3,2) (3,10) (4,3) (4,5) (4,10) (5,4) (5,6) (5,10) (6,5) (6,8) (6,10) (6,9) (7,1) (7,3) (7,2) (7,8) (7,10) (8,7) (8,6) (8,10) (8,9) (9,6) (9,8) (10,7) (10,4) (10,6) (10,3) (10,5) (10,8)
+
+**How REVISE works with "different colour" constraints:** a colour is removed from Xi only when Xj has been reduced to exactly that one colour. If Xj still has two or more colours, Xi can always pick a different one. So nothing is removed until a neighbour becomes a singleton. This happens first at the fixed regions 4 and 10.
+
+Every arc not listed below was popped and removed nothing. The arcs it added to the queue were also popped and removed nothing, except where listed.
+
+| Pop # | Arc | Reduction | Arcs added to queue |
+|---|---|---|---|
+| 7 | (3,4) | D3: {R,G,B} → {G,B} | (7,3) (2,3) (10,3) |
+| 9 | (3,10) | D3: {G,B} → {B} | (7,3) (4,3) (2,3) |
+| 13 | (5,4) | D5: {R,G,B} → {G,B} | (6,5) (10,5) |
+| 15 | (5,10) | D5: {G,B} → {B} | (4,5) (6,5) |
+| 16 | (6,5) | D6: {R,G,B} → {R,G} | (8,6) (10,6) (9,6) |
+| 18 | (6,10) | D6: {R,G} → {R} | (5,6) (8,6) (9,6) |
+| 21 | (7,3) | D7: {R,G,B} → {R,G} | (1,7) (2,7) (8,7) (10,7) |
+| 24 | (7,10) | D7: {R,G} → {R} | (1,7) (3,7) (2,7) (8,7) |
+| 25 | (8,7) | D8: {R,G,B} → {G,B} | (6,8) (10,8) (9,8) |
+| 27 | (8,10) | D8: {G,B} → {B} | (7,8) (6,8) (9,8) |
+| 29 | (9,6) | D9: {R,G,B} → {G,B} | (8,9) |
+| 30 | (9,8) | D9: {G,B} → {G} | (6,9) |
+| 38 | (2,3) | D2: {R,G,B} → {R,G} | (1,2) (7,2) |
+| 53 | (1,7) | D1: {R,G,B} → {G,B} | (2,1) |
+| 54 | (2,7) | D2: {R,G} → {G} | (1,2) (3,2) |
+| 69 | (1,2) | D1: {G,B} → {B} | (7,1) |
+
+The queue is empty after pop 74, and no domain ever became empty.
+
+**Final domains:**
+
+| Region | Final domain |
+|---|---|
+| 1 Barima-Waini | {Blue} |
+| 2 Pomeroon-Supenaam | {Green} |
+| 3 Essequibo Islands-West Demerara | {Blue} |
+| 4 Demerara-Mahaica | {Red} |
+| 5 Mahaica-Berbice | {Blue} |
+| 6 East Berbice-Corentyne | {Red} |
+| 7 Cuyuni-Mazaruni | {Red} |
+| 8 Potaro-Siparuni | {Blue} |
+| 9 Upper Takutu-Upper Essequibo | {Green} |
+| 10 Upper Demerara-Berbice | {Green} |
+
+**How the chain of reductions works:**
+- Regions 3 and 5 touch both Region 4 (Red) and Region 10 (Green), so both are forced to Blue.
+- Region 6 touches 5 (Blue) and 10 (Green), so it is forced to Red.
+- Region 7 touches 3 (Blue) and 10 (Green), so it is forced to Red.
+- Region 8 touches 7 (Red) and 10 (Green), so it is forced to Blue.
+- Region 9 touches 6 (Red) and 8 (Blue), so it is forced to Green.
+- Region 2 touches 3 (Blue) and 7 (Red), so it is forced to Green.
+- Region 1 touches 7 (Red) and 2 (Green), so it is forced to Blue.
+
 3. What AC-3 alone tells you:
+
+AC-3 solved this problem completely. Every domain ended with exactly one value and none were empty. I checked all 18 edges against the final colours and no two neighbours match, so the singleton values are a valid colouring and no search is needed.
+
+This is not necessarily normal for AC-3. In general, arc consistency only shrinks domains and does not guarantee a solution. It worked here because the two fixed regions (4 and 10) border many other regions. That started a chain of forced colours that spread across the whole graph. With fewer fixed regions, some domains would likely keep two or more values, and backtracking would be needed to finish.
+
 4. Why two colours are impossible:
+
+The graph contains triangles, which are three regions that all border each other. One example is Barima-Waini (1), Pomeroon-Supenaam (2) and Cuyuni-Mazaruni (7), with borders 1-2, 1-7 and 2-7.
+
+With two colours, let's say Red and Green, if Region 1 is Red then Region 2 must be Green. Region 7 touches both, so it can't be Red or Green, and there is no colour left. A triangle is an odd cycle, and a graph with an odd cycle can't be 2-coloured. Other triangles in the graph are 3-4-10, 3-7-10, 7-8-10, 6-8-10 and 6-8-9.
+
+***Result***
+![alt text](Guyana_Coloured.png)
+
 
 ### D2. Backtracking with forward checking (R&N 6.8, adapted)
 
