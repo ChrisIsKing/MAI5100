@@ -11,6 +11,7 @@
 # names or signatures of the provided classes and functions.
 
 import random
+from collections import deque
 
 
 class SearchLimitReached(Exception):
@@ -221,8 +222,12 @@ def revise(csp, domains, Xi, Xj):
     domains[Xj] satisfies the constraint between Xi=x and Xj=y.
     Return True if anything was removed.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    revised = False
+    for x in list(domains[Xi]):
+        if not any(csp.consistent(Xi, x, Xj, y) for y in domains[Xj]):
+            domains[Xi].remove(x)
+            revised = True 
+    return revised
 
 
 def ac3(csp, domains=None, queue=None):
@@ -233,8 +238,18 @@ def ac3(csp, domains=None, queue=None):
     """
     if domains is None:
         domains = csp.domains
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    if queue is None:
+        queue = [(Xi, Xj) for Xi in csp.variables for Xj in csp.neighbors[Xi]]
+    queue = deque(queue)
+    while queue:
+        Xi, Xj = queue.popleft()
+        if revise(csp, domains, Xi, Xj):
+            if not domains[Xi]:
+                return False
+            for Xk in csp.neighbors[Xi]:
+                if Xk != Xj:
+                    queue.append((Xk, Xi))
+    return True
 
 
 def mac(csp, var, value, assignment, domains):
@@ -250,8 +265,19 @@ def mac(csp, var, value, assignment, domains):
     returning None, so `domains` is exactly as it was before the call.
     (forwardChecking follows the same contract.)
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    before = {v: list(domains[v]) for v in domains}
+    domains[var] = [value]
+    queue = [(B, var) for B in csp.neighbors[var] if B not in assignment]
+    if not ac3(csp, domains, queue):
+        for v in before:
+            domains[v] = before[v]
+        return None
+    removals = []
+    for v in before:
+        if len(domains[v]) != len(before[v]):
+            remaining = set(domains[v])
+            removals.extend((v,x) for x in before[v] if x not in remaining)
+    return removals
 
 
 # ---------------------------------------------------------------------------
@@ -270,8 +296,22 @@ def minConflicts(csp, maxSteps=10000, seed=0):
     assignment, including the initial ones.
     """
     rng = random.Random(seed)
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    assignment = {}
+    for v in csp.variables:
+        assignment[v] = rng.choice(csp.domains[v])
+        csp.countAssign()
+    for _ in range(maxSteps):
+        conflicted = [v for v in csp.variables
+                      if csp.nConflicts(v, assignment[v], assignment) > 0]
+        if not conflicted:
+            return assignment
+        var = rng.choice(conflicted)
+        scores = {x: csp.nConflicts(var, x, assignment) for x in csp.domains[var]}
+        low = min(scores.values())
+        best = [x for x in csp.domains[var] if scores[x] == low]
+        assignment[var] = rng.choice(best)
+        csp.countAssign()
+    return None
 
 
 # ---------------------------------------------------------------------------
