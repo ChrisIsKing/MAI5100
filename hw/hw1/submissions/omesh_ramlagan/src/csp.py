@@ -73,16 +73,21 @@ class CSP:
         True if var=value does not conflict with any already-assigned
         neighbor in `assignment` (a dict var -> value).
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        for B in self.neighbors[var]:
+            if B in assignment and not self.consistent(var, value, B, assignment[B]):
+                return False
+        return True
 
     def nConflicts(self, var, value, assignment):
         """
         Number of assigned neighbors of var that conflict with var=value.
         Used by min-conflicts and least-constraining-value.
         """
-        "*** YOUR CODE HERE ***"
-        raise NotImplementedError
+        count: int = 0
+        for B in self.neighbors[var]:
+            if B in assignment and not self.consistent(var, value, B, assignment[B]):
+                count += 1
+        return count
 
     def isSolution(self, assignment):
         """True if every variable is assigned and no constraint is violated."""
@@ -112,8 +117,10 @@ def mrv(csp, assignment, domains):
     values left in `domains`. Break ties by the most unassigned neighbors
     (the degree heuristic), then by order in csp.variables.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def key(v):
+        degree = sum(1 for B in csp.neighbors[v] if B not in assignment)
+        return (len(domains[v]), -degree)
+    return min((v for v in csp.variables if v not in assignment), key=key)
 
 
 def unorderedDomainValues(csp, var, assignment, domains):
@@ -129,8 +136,12 @@ def lcv(csp, var, assignment, domains):
     b in domains[B], how many (B, b) pairs would become inconsistent.
     Break ties by the original domain order (Python's sort is stable).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    def ruledOut(a):
+        return sum(1
+                   for B in csp.neighbors[var] if B not in assignment
+                   for b in domains[B]
+                   if not csp.consistent(var, a, B, b))
+    return sorted(domains[var], key=ruledOut)
 
 
 def noInference(csp, var, value, assignment, domains):
@@ -147,8 +158,19 @@ def forwardChecking(csp, var, value, assignment, domains):
     pairs so the caller can undo them, or None if some neighbor's domain
     becomes empty (a dead end).
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    removals = []
+    for B in csp.neighbors[var]:
+        if B in assignment:
+            continue
+        for b in list(domains[B]):
+            if not csp.consistent(var, value, B, b):
+                domains[B].remove(b)
+                removals.append((B,b))
+            if not domains[B]:
+                for X, x in removals:
+                    domains[X].append(x)
+                return None
+    return removals
 
 
 def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
@@ -164,8 +186,29 @@ def backtrackingSearch(csp, selectVariable=firstUnassignedVariable,
     assign a variable, call csp.countAssign(). When you backtrack, undo both
     the assignment and any domain removals made by inference.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    domains = {v: list(csp.domains[v]) for v in csp.variables}
+
+    def backtrack(assignment):
+        if len(assignment) == len(csp.variables):
+            return assignment
+        
+        var = selectVariable(csp, assignment, domains)
+
+        for value in orderValues(csp, var, assignment, domains):
+            if not csp.isConsistentWith(var, value, assignment):
+                continue
+            assignment[var] = value
+            csp.countAssign()
+            removals = inference(csp, var, value, assignment, domains)
+            if removals is not None:
+                result = backtrack(assignment)
+                if result is not None:
+                    return result
+                for B, b in removals:
+                    domains[B].append(b)
+            del assignment[var]
+        return None
+    return backtrack({})
 
 
 # ---------------------------------------------------------------------------
