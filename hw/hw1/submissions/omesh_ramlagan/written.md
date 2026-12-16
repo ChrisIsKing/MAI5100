@@ -10,6 +10,21 @@
 Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 
 ```
+
+Provisional grades
+==================
+Question q1: 4/4
+Question q2: 5/5
+Question q3: 5/5
+Question q4: 5/5
+Question q5: 6/6
+Question q6: 6/6
+Question q7: 5/5
+Question q8: 4/4
+Question q9: 8/8
+------------------
+Total: 48/48
+
 ```
 
 ---
@@ -75,8 +90,8 @@ Method, and back-to-back count before and after on `ug_medium`:
 
 2. AC-3 trace (queue and domain reductions, in order):
 
-- Variables: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10
-- Domains: R4 = {RED}, R10 = {GREEN}, Every other region = {RED, GREEN, BLUE}
+- Variables: `R1, R2, R3, R4, R5, R6, R7, R8, R9, R10`
+- Domains: `D4 = {RED}`, `D10 = {GREEN}`, `Every other domain = {RED, GREEN, BLUE}`
 - Constraints: Neighboring regions differ and cannot share a color
 
 | Step | Arc popped | D(Xj) | Removed | D(Xj) | Arcs added | Queue size after |
@@ -133,30 +148,141 @@ Method, and back-to-back count before and after on `ug_medium`:
 | 50 | (3,2) | D2 = {G} | none | D3 = {B} |	— |	1 |
 | 51 | (7,1) | D1 = {B} | none | D7 = {R} |	— |	0 |
 
-Final: R1={B}, R2={G}, R3={B}, R4={R}, R5={B}, R6={R}, R7={R}, R8={B}, R9={G}, R10={G}
+Final: `R1={B}, R2={G}, R3={B}, R4={R}, R5={B}, R6={R}, R7={R}, R8={B}, R9={G}, R10={G}`
 
 3. What AC-3 alone tells you: AC-3 found no contradictions and every domain was assigned a single value. It was able to solve the problem without the need for a search. 
 
-4. Why two colours are impossible: Two colors would be impossible because we have regions that share a border with 3 other regions.
+4. Why two colours are impossible: Two colors would be impossible because we have regions that share a border with 3 other regions. This is visible in one example with R3, R4, R10 which forms a triangle.
 
 ### D2. Backtracking with forward checking (R&N 6.8, adapted)
 
 | Step | Assignment | Domains after forward checking | Backtrack? |
 |---|---|---|---|
-| 1 | A1 = | | |
+| 1 | A1 = R | H={G,B}, A2={G,B}, A3={R,G,B}, A4={R,G,B}, T={R,G,B}, F1={R,G,B}, F2={R,G,B} | No |
+| 2 | H = G | A2={B}, A3={R,B}, A4={R,B}, T={R,B}, F1={R,G,B}, F2={R,G,B} | No |
+| 3 | A4 = R | A2={B}, A3={B}, T={R,B}, F1={R,G,B}, F2={R,G,B} | No |
+| 4 | F1 = R | A2={B}, A3={B}, T={B}, F2={R,G,B} | No |
+| 5 | A2 = B | A3={} (wipeout) | **Yes.** A2 has no other value. Back to F1. |
+| 6 | F1 = G | A2={B}, A3={B}, T={R,B}, F2={R,G,B} | No |
+| 7 | A2 = B | A3={} (wipeout) | **Yes.** Back to F1. |
+| 8 | F1 = B | A2={B}, A3={B}, T={R}, F2={R,G,B} | No |
+| 9 | A2 = B | A3={} (wipeout) | **Yes.** F1 has no values left. Back to A4. |
+| 10 | A4 = B | A2={B}, A3={R}, T={R,B}, F1={R,G,B}, F2={R,G,B} | No |
+| 11 | F1 = R | A2={B}, A3={R}, T={B}, F2={R,G,B} | No |
+| 12 | A2 = B | A3={R}, T={B}, F2={R,G,B} | No |
+| 13 | F2 = R | A3={R}, T={B} | No |
+| 14 | A3 = R | T={B} | No |
+| 15 | T = B | (all assigned) | No |
 
-Final colouring:
+Final colouring: ![Final Coloring of D2 Graph](../omesh_ramlagan/src/images/D2FinalColouring.jpg)
 
 ### D3. Local search
 
-1.
-2.
+### D3. Local search
+
+**1. Simulated annealing acceptance probability, ΔE = 2**
+
+| T | ΔE / T | P = e^(−ΔE/T) |
+|---|---|---|
+| 10 | 0.2 | e^(−0.2) ≈ 0.819 (about 82%) |
+| 1 | 2 | e^(−2) ≈ 0.135 (about 14%) |
+| 0.1 | 20 | e^(−20) ≈ 2.1 × 10⁻⁹ (practically never) |
+
+The same bad move goes from usually accepted to almost never accepted as T falls.
+Early in a run T is high, so the search accepts many worse moves and explores
+the whole state space instead of getting trapped near its starting point. The
+schedule then lowers T step by step, so worse moves become rarer and the search
+settles into a good region. At the end, when T is near 0, it behaves like pure
+hill climbing and only accepts improvements. If T is lowered slowly enough,
+simulated annealing finds a global optimum with probability approaching 1.
+Cooling too fast turns it into hill climbing, which can get stuck.
+
+**2. A local minimum in N-queens**
+
+Objective: h = number of pairs of queens attacking each other (minimise).
+A move takes one queen to a different row in its own column. Consider this
+4-queens state:
+
+                       column:   1 2 3 4
+                       row 1:    Q . . .
+                       row 2:    . . . Q
+                       row 3:    . Q . .
+                       row 4:    . . Q .
+
+h = 1: the queens in columns 2 and 3 attack each other on a diagonal.
+Every other pair is safe. There are 12 possible moves (4 queens × 3 other
+rows). None of them lowers h: 11 make it worse and 1 leaves it at 1. So hill
+climbing stops here with h = 1, even though 4-queens has a solution with h = 0
+(rows 2, 4, 1, 3). Getting to that solution means first making some moves that
+don't improve h, and hill climbing never does that.
+
+- **Random restarts** start hill climbing again from a new random state. Each
+  run has some probability p of reaching a solution, so after about 1/p
+  restarts one run is expected to succeed. For 8-queens, steepest-ascent hill
+  climbing succeeds about 14% of the time, so roughly 7 restarts are needed.
+  The stuck state above is simply thrown away.
+- **Simulated annealing** can step out of the local minimum. From h = 1 it may
+  take a move to h = 2 (ΔE = 1) with probability e^(−1/T), which is high
+  when T is high. From there it can reach states that lead down to h = 0.
+  Hill climbing can never reach those states, because the first step is uphill.
 
 ### D4. Game trees
 
-1. Root value, action, and leaves not evaluated:
-2. Expectimax root value and action; why Pacman might prefer expectimax:
-3. Non-zero-sum games:
+### D4. Game trees
+
+Labelling: the root MAX has three MIN children, M1, M2, M3 (left to right).
+Their MAX children are a, b (under M1), c, d (under M2) and e, f (under M3).
+Leaves: a = (3, 12), b = (8, 2), c = (4, 6), d = (16, 5), e = (2, 1), f = (7, 9).
+
+**1. Alpha-beta by hand**
+
+| Node | α, β passed in | Leaves seen | Value | Note |
+|---|---|---|---|---|
+| a (MAX) | −∞, +∞ | 3, 12 | 12 | M1 sets β = 12 |
+| b (MAX) | −∞, 12 | 8, 2 | 8 | 8 < 12, so no prune. M1 sets β = 8 |
+| M1 (MIN) | −∞, +∞ | | **8** | Root sets α = 8 |
+| c (MAX) | 8, +∞ | 4, 6 | 6 | |
+| M2 (MIN) | 8, +∞ | | ≤ 6 | 6 ≤ α = 8: **prune d**. MAX already has 8, so it won't pick M2 |
+| e (MAX) | 8, +∞ | 2, 1 | 2 | |
+| M3 (MIN) | 8, +∞ | | ≤ 2 | 2 ≤ α = 8: **prune f** |
+
+- Minimax value of the root: **8**
+- MAX should take the **left** action, to M1.
+- Leaves not evaluated: **16, 5** (under d) and **7, 9** (under f).
+
+Check against full minimax: M1 = min(12, 8) = 8, M2 = min(6, 16) = 6,
+M3 = min(2, 9) = 2, so the root is max(8, 6, 2) = 8. Pruning did not change the answer.
+
+**2. Expectimax vs. minimax**
+
+Each MIN becomes a CHANCE node that averages its children:
+- C1 = (12 + 8) / 2 = 10
+- C2 = (6 + 16) / 2 = 11
+- C3 = (2 + 9) / 2 = 5.5
+
+Root value = **11**. Action = **middle**.
+
+Minimax assumes the worst case, so it avoids the middle branch because of the 6.
+Expectimax sees that the 16 makes the middle branch better on average.
+
+Why Pacman might prefer expectimax against real ghosts: the ghosts in the game
+don't play optimally (the default ghosts move randomly). Minimax plans for a
+perfect opponent, so it is too pessimistic. It gives up on moves that are
+risky in the worst case but very good on average, and when it is trapped it
+may even run into a ghost on purpose, because it assumes it will lose anyway.
+Expectimax models the ghosts as random, so it takes reasonable risks and
+scores higher on average against them.
+
+**3. Non-zero-sum games**
+
+In general, no. Alpha-beta relies on the game being zero-sum: a value that is
+bad for MAX is good for MIN, so one number with bounds α and β describes both
+players. When the players have different utility functions, each node holds a
+pair of utilities, and the opponent is no longer trying to minimise MAX's
+utility. A branch that looks bad for MAX might still be chosen by the other
+player, so no branch can be safely skipped. Pruning is possible only in special
+cases, for example when utilities have known bounds and a player has already
+reached its maximum possible value.
 
 ---
 
@@ -164,4 +290,34 @@ Final colouring:
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
+| Claude | | |
