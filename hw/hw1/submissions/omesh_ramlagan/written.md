@@ -20,14 +20,24 @@ Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 
 | Instance | Solver | Solved | Assignments | Checks | ms | Back-to-back |
 |---|---|---|---|---|---|---|
-| ug_tiny | plain backtracking | | | | | |
-| ug_tiny | MRV | | | | | |
-| ug_tiny | MRV + LCV | | | | | |
-| ug_tiny | MRV + forward checking | | | | | |
-| ug_tiny | MRV + MAC | | | | | |
-| ug_tiny | min-conflicts | | | | | |
-| ug_small | ... | | | | | |
-| ug_medium | ... | | | | | |
+| ug_tiny | plain backtracking | True | 8 | 109 | 0.2 | 9 |
+| ug_tiny | MRV | True | 8 | 120 | 0.1 | 5 |
+| ug_tiny | MRV + LCV | True | 8 | 7032 | 1.0 | 5 |
+| ug_tiny | MRV + forward checking | True | 8 | 374 | 0.1 | 6 |
+| ug_tiny | MRV + MAC | True | 8 | 1929 | 0.8 | 6 |
+| ug_tiny | min-conflicts | True | 11 | 602 | 0.1 | 5 |
+| ug_small | plain backtracking | gave up | 50001 | 12194741 | 1847.5 | - |
+| ug_small | MRV | gave up | 50001 | 14431820 | 2447.0 | - |
+| ug_small | MRV + LCV | gave up | 50001 | 361941525 | 46239.3 | - |
+| ug_small | MRV + forward checking | True | 24 | 4398 | 1.1 | 38 |
+| ug_small | MRV + MAC | True | 22 | 59049 | 22.5 | 38 |
+| ug_small | min-conflicts | True | 98 | 84550 | 14.1 | 36 |
+| ug_medium | plain backtracking | gave up | 50001 | 15671282 | 2317.1 | - |
+| ug_medium | MRV | gave up | 50001 | 27130363 | 4080.1 | - |
+| ug_medium | MRV + LCV | True | 551 | 4242253 | 547.7 | 53 |
+| ug_medium | MRV + forward checking | True | 161 | 15738 | 3.6 | 67 |
+| ug_medium | MRV + MAC | True | 33 | 225431 | 78.0 | 66 |
+| ug_medium | min-conflicts | True | 79 | 109728 | 15.3 | 62 |
 
 ### C2.2 Analysis
 
