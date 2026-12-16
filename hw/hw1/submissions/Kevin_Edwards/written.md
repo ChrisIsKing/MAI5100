@@ -174,7 +174,17 @@ Two colours are not enough to colour this graph because each domain has atleast 
 | 14| A3=RED   |NO CHANGE| No |
 | 15| T=BLUE   |NO CHANGE| No |
 
+![alt text](D2.jpg)
 Final colouring:
+ F1=RED   
+ F2=RED   
+ T= BlUE
+ H= GREEN 
+ A1 = RED 
+ A2=BLUE  
+ A3=RED  
+ A4=BLUE  
+
 
 ### D3. Local search
 
