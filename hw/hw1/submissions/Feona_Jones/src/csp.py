@@ -392,19 +392,47 @@ def mac(csp, var, value, assignment, domains):
 # ---------------------------------------------------------------------------
 
 def minConflicts(csp, maxSteps=10000, seed=0):
-    """
-    Local search. Start from a complete random assignment (each variable gets
-    a random value from csp.domains). Then repeat up to maxSteps times:
-      - if the assignment is a solution, return it
-      - pick a random conflicted variable
-      - set it to the value that minimizes nConflicts, breaking ties randomly
-    Return None if no solution is found. Use rng = random.Random(seed) for all
-    randomness so results are reproducible. Call csp.countAssign() for every
-    assignment, including the initial ones.
-    """
+    """Solve a CSP using randomized min-conflicts."""
     rng = random.Random(seed)
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    assignment = {}
+
+    for var in csp.variables:
+        assignment[var] = rng.choice(csp.domains[var])
+        csp.countAssign()
+
+    for step in range(maxSteps):
+        conflicted = [
+            var for var in csp.variables
+            if csp.nConflicts(
+                var, assignment[var], assignment
+            ) > 0
+        ]
+
+        if not conflicted:
+            return assignment
+
+        var = rng.choice(conflicted)
+
+        scores = [
+            (value, csp.nConflicts(var, value, assignment))
+            for value in csp.domains[var]
+        ]
+
+        minimum = min(score for value, score in scores)
+
+        bestValues = [
+            value for value, score in scores
+            if score == minimum
+        ]
+
+        assignment[var] = rng.choice(bestValues)
+        csp.countAssign()
+
+    if csp.isSolution(assignment):
+        return assignment
+
+    return None
+
 
 
 # ---------------------------------------------------------------------------
