@@ -55,6 +55,12 @@ Min-conflicts won't be able to complete because if it fails the instance might n
 
 ### C2.3 Formulation critique
 
+Two constraints I can identify are:
+1. Large exams go early: Courses like MTH1100 or ENG1100 usually are given early because of the amount of students that write them. This would be a soft constraint.
+2. Exam duration: A 2 hour paper cannot go in a 1 hour slot. This would be a hard constraint.
+
+Adding exam duration would involve adding a `courses[c]["duration]` to check the slot hours.
+
 ### Bonus: improveTimetable (optional)
 
 Method, and back-to-back count before and after on `ug_medium`:
