@@ -70,7 +70,9 @@ Method, and back-to-back count before and after on `ug_medium`:
 
 ### D1. Arc consistency by hand
 
-1. Constraint graph:
+1. Constraint graph:  
+![alt text](D1part1.jpg)
+
 2. AC-3 trace (queue and domain reductions, in order):
  1 | (1,2) | No change | — |
 | 2 | (1,7) | No change | — |
@@ -218,5 +220,5 @@ Alpha-Beta pruning is used in zero-sum games to reduce the number of nodes evalu
 | Tool | What I asked | How I used the answer |
 |---|---|---|
 | Codex | explain to me what the reflexagent is doing in the multiagents.py| Codex gave me a detailed explanation of the reflexagent and how it works. Then i had it implement some more parameters 
+| Codex | for all the coding solutions, i explained the problem statement | I let AI generate the code and have it explain the code to me
 
-| Codex | explain to me what the reflexagent is doing in the multiagents.py| Codex gave me a detailed explanation of the reflexagent and how it works. Then i had it implement some more parameters 
