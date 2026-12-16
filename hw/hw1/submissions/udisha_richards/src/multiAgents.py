@@ -237,8 +237,32 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         All ghosts should be modeled as choosing uniformly at random from their
         legal moves.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def value(state, agentIndex, depth):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == state.getNumAgents():
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            values = [value(state.generateSuccessor(agentIndex, a), nextAgent, nextDepth)
+              for a in actions]
+
+            if agentIndex == 0:
+                return max(values)
+            return sum(values)/len(values)
+
+        bestAction = None
+        bestValue = float("-inf")
+        for a in gameState.getLegalActions(0):
+            v = value(gameState.generateSuccessor(0, a), 1, 0)
+            if v > bestValue:
+                bestValue = v
+                bestAction = a
+        return bestAction
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
