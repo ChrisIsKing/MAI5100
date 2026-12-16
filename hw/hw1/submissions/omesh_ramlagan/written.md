@@ -41,6 +41,18 @@ Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 
 ### C2.2 Analysis
 
+From the table we can see that **forward checking** made the biggest difference. This was because assigning a course to a slot removes it from most of the other courses.
+
+The H1 constraint helps with this because most of the course pairs share students and forward checking can remove all from slot s
+
+**MRV** helps with inference and forward checking domain size shows how constrained each course is. MRV schedules the most constrained course first
+
+**LCV & MAC** have fewer assignments but way more checks
+
+**Min-conflicts** works well because it can move any course at any time instead of rewinding early choices. However, it uses more checks than forward checking because finding conflicting courses costs n(n-1) checks per step.
+
+Min-conflicts won't be able to complete because if it fails the instance might not be feasible or the search could be stuck. Backtracking is complete because if it finishes without a solution and not hitting it's limit we will know that no timetable exists.
+
 ### C2.3 Formulation critique
 
 ### Bonus: improveTimetable (optional)
