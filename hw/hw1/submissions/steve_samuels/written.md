@@ -222,27 +222,134 @@ With two colours, let's say Red and Green, if Region 1 is Red then Region 2 must
 
 ### D2. Backtracking with forward checking (R&N 6.8, adapted)
 
+Variable order: A1, H, A4, F1, A2, F2, A3, T. Value order: R, G, B. All domains start as {R,G,B}. Domains shown are for the unassigned variables only. `{}` is a wipeout.
+
 | Step | Assignment | Domains after forward checking | Backtrack? |
 |---|---|---|---|
-| 1 | A1 = | | |
+| 1 | A1 = R | A2 {G,B}, A3 {R,G,B}, A4 {R,G,B}, H {G,B}, T {R,G,B}, F1 {R,G,B}, F2 {R,G,B} | No |
+| 2 | H = G | A2 {B}, A3 {R,B}, A4 {R,B}, T {R,B}, F1 {R,G,B}, F2 {R,G,B} | No |
+| 3 | A4 = R | A2 {B}, A3 {B}, T {R,B}, F1 {R,G,B}, F2 {R,G,B} | No |
+| 4 | F1 = R | A2 {B}, A3 {B}, T {B}, F2 {R,G,B} | No |
+| 5 | A2 = B | A3 **{}**, T {B}, F2 {R,G,B} | **Yes (1):** A3 wiped out. A2 has no other value, so undo F1 = R and try F1's next value. |
+| 6 | F1 = G | A2 {B}, A3 {B}, T {R,B}, F2 {R,G,B} | No |
+| 7 | A2 = B | A3 **{}**, T {R,B}, F2 {R,G,B} | **Yes (2):** A3 wiped out. Undo F1 = G and try F1's next value. |
+| 8 | F1 = B | A2 {B}, A3 {B}, T {R}, F2 {R,G,B} | No |
+| 9 | A2 = B | A3 **{}**, T {R}, F2 {R,G,B} | **Yes (3):** A3 wiped out. F1 has now tried R, G and B. |
+| 10 | (F1 exhausted) | Undo A4 = R. Domains restored to the state after step 2. | **Yes (4):** back to A4, which tries its next value. |
+| 11 | A4 = B | A2 {B}, A3 {R}, T {R,B}, F1 {R,G,B}, F2 {R,G,B} | No |
+| 12 | F1 = R | A2 {B}, A3 {R}, T {B}, F2 {R,G,B} | No |
+| 13 | A2 = B | A3 {R}, T {B}, F2 {R,G,B} | No |
+| 14 | F2 = R | A3 {R}, T {B} | No |
+| 15 | A3 = R | T {B} | No |
+| 16 | T = B | none left | No |
 
-Final colouring:
+Final colouring: A1 = R, A2 = B, A3 = R, A4 = B, H = G, T = B, F1 = R, F2 = R.
 
 ### D3. Local search
 
-1.
-2.
+#### 1. Acceptance probability
+
+A worse move is accepted with probability e^(−ΔE/T). For ΔE = 2:
+
+| T | Calculation | Probability |
+|---|---|---|
+| 10 | e^(−0.2) | about 0.82 |
+| 1 | e^(−2) | about 0.14 |
+| 0.1 | e^(−20) | about 2 × 10⁻⁹ (essentially 0) |
+
+The temperature starts high and cools slowly. At first, almost any move is accepted, so the search explores freely. As T drops, bad moves are accepted less often, and the search starts to settle. At the end it acts like hill climbing and refines the best area it found. Exploring first and refining later is what stops it from getting stuck too early.
+
+#### 2. Local minimum example
+
+In 4-queens, I use one queen per column, and the value is the row. The cost h is the number of attacking pairs. Take the state (0, 2, 1, 3).
+
+- Columns 0 and 3 attack each other on a diagonal, and columns 1 and 2 attack each other on a diagonal, so h = 2.
+- I checked every single-queen move. The best any of them gives is h = 2, so none improves on it.
+- Hill climbing only takes better moves, so it stops here, even though h = 2 is not a solution. A real solution, such as (1, 3, 0, 2), has h = 0, and reaching it means changing several queens at once.
+
+**Random restarts** start the search again from a new random state. Each run ends somewhere different, so with enough restarts one of them should reach h = 0.
+
+**Simulated annealing** can accept a worse move, such as one that raises h from 2 to 3. That lets it step out of the local minimum and keep looking. As T cools, it stops doing this and settles.
+
+Timetabling is the same. A schedule can be left with one clash where moving any single exam creates a new clash. Hill climbing is stuck there, but a restart or an uphill move can get out.
 
 ### D4. Game trees
 
-1. Root value, action, and leaves not evaluated:
-2. Expectimax root value and action; why Pacman might prefer expectimax:
-3. Non-zero-sum games:
+#### 1. Alpha-beta by hand
+
+The leaves from left to right are 3, 12 | 8, 2 | 4, 6 | 16, 5 | 2, 1 | 7, 9. Each pair sits under one MAX node.
+
+| Step | Node | Window (α, β) | What happens |
+|---|---|---|---|
+| 1 | Left MIN, first MAX (3, 12) | −∞, +∞ | I evaluate 3 and 12. The value is 12, so the left MIN now has β = 12. |
+| 2 | Left MIN, second MAX (8, 2) | −∞, 12 | I evaluate 8 and 2. The value is 8, which is less than 12, so there is no cutoff. The left MIN returns 8, and the root gets α = 8. |
+| 3 | Middle MIN, first MAX (4, 6) | 8, +∞ | I evaluate 4 and 6. The value is 6. This is already ≤ α = 8, so I prune the second MAX (16, 5). The middle MIN returns 6. |
+| 4 | Right MIN, first MAX (2, 1) | 8, +∞ | I evaluate 2 and 1. The value is 2, which is ≤ 8, so I prune the second MAX (7, 9). The right MIN returns 2. |
+| 5 | Root | | max(8, 6, 2) = 8 |
+
+**Minimax value of the root: 8.**
+
+**Action for MAX:** take the left branch (the first move).
+
+**Leaves not evaluated:** 16, 5, 7 and 9.
+
+The left branch already guarantees MAX a score of 8. A MIN node that finds a value of 8 or less can only go lower, so MAX would never choose that branch. There is no need to look at the rest of it.
+
+**Visualised result for my understanding**
+
+![alt text](image.png)
+
+
+#### 2. Expectimax vs. minimax
+
+Each MIN node becomes a CHANCE node that averages its two children. The MAX values below them stay the same: 12, 8 | 6, 16 | 2, 9.
+
+- Left: (12 + 8) / 2 = 10
+- Middle: (6 + 16) / 2 = 11
+- Right: (2 + 9) / 2 = 5.5
+
+**New root value: 11. New action: the middle branch.** Under minimax, the value was 8 and the action was left.
+
+Pacman might prefer expectimax because real ghosts do not always play the best move. Many are random or only partly smart. Minimax assumes the worst case every time, so Pacman can become too cautious and avoid a move that is good on average. Expectimax plans for what the ghosts will probably do.
+
+#### 3. Non-zero-sum games
+
+In general, no. Alpha-beta works because the game is zero-sum, so there is one value per node, and what is good for MAX is bad for MIN. A bound on that one number tells us a branch cannot matter. When the two players have different utility functions, each node has two values, and a branch that is bad for one player can still be good for the other. One player's bound can't safely rule out a subtree, so pruning only works if there is extra structure, such as a known limit on the sum of the two utilities.
 
 ---
+
+## Autograder output
+```
+Provisional grades
+==================
+Question q1: 4/4
+Question q2: 5/5
+Question q3: 5/5
+Question q4: 5/5
+Question q5: 6/6
+Question q6: 6/6
+Question q7: 5/5
+Question q8: 4/4
+Question q9: 8/8
+------------------
+Total: 48/48
+```
 
 ## Generative AI Log
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| Copilot | Improve the ReflexAgent so it considers food, capsules, and ghost locations. | Used the maze-distance and ghost-safety guidance in the agent; verified it with the q1 autograder and testClassic games. |
+| Copilot | Assist me in implementing depth-limited minimax for any number of ghosts, explain its behavior on trappedClassic, and add comments to the changed code. | Used the implementation and explanation to complete and understand the agent; verified the q2 autograder and Python compilation. |
+| Copilot | Assist me in implementing AlphaBetaAgent for multiple ghosts, following the required strict pruning rules, and check it against the lecture slide. | Used the implementation and comparison to confirm the bounds and pruning behavior; verified it with the q3 autograder. |
+| Copilot | Assist me in implementing ExpectimaxAgent with uniformly random ghost actions. | Used the chance-node and depth-handling guidance; verified it with the q4 autograder. |
+| Copilot | Improve the state evaluation function for Pacman. | Used the suggested food-distance, ghost-danger, scared-ghost, and capsule factors; verified it with the q5 autograder and its smallClassic benchmark. |
+| Copilot | Assist me in implementing the general CSP solver, including ordering heuristics, forward checking, arc consistency, MAC, and min-conflicts. | Used the implementation guidance across the solver; verified it with q6–q8 and the provided CSP problems. |
+| Copilot | Assist me in implementing the exam-timetabling CSP and help resolve q9 search-limit failures. | Used the constraint-modeling and course-ordering changes; verified the q9 autograder and its q6/q7 prerequisite tests. |
+| Copilot | Generate the C2.1 timetable-results table in Markdown from a helper script. | Used the exporter to populate the results table for all three instances. |
+| Copilot | Help with the C2.2/C2.3 written analysis and optional timetable improvement, then check for missing imports. | Used the analysis and simulated-annealing changes; checked the reported q9 results and ran a focused runtime/import check. |
+| Copilot | Consolidate the AI-use log across the earlier sessions associated with this HW1 workspace. | Used the available session history to summarize the requests and how the responses were applied in this table. |
+| Claude | Explain the Part C Q9 task in plain terms: what buildCSP has to model and why neighbor pairs matter. | Used the explanation to understand the variables, the unary and binary constraints, and which course pairs must be neighbors. |
+| Claude | Reword my C2.2 experiment analysis, C2.3 critique, and bonus write-up to match my writing style. | Used for phrasing only; the results and numbers come from my own runs. |
+| Claude | Walk through D1 (AC-3 by hand on the Guyana map), including the constraint graph and the trace. | Used to learn the AC-3 method; the borders and final domains were checked against GUYANA_REGIONS in csp.py. |
+| Claude | Work through D2 (backtracking with forward checking), D3 (simulated annealing and local minima), and D4 (alpha-beta, expectimax, non-zero-sum games), with explanations and diagrams. | Used the step-by-step explanations to understand each method, and used the worked solutions as the basis for my written answers. |

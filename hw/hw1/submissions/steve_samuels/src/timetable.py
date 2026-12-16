@@ -84,7 +84,18 @@ def loadInstance(name):
 
 def buildCSP(data):
     """Return a csp.CSP for this instance, with makeNodeConsistent() already applied."""
-    courses = list(data.courses)
+    inputCourses = list(data.courses)
+    lecturers = {course: data.courses[course]["lecturer"] for course in inputCourses}
+
+    # Room conflicts make the graph complete, so MRV's degree tie-break cannot
+    # distinguish courses. Put courses with more direct conflicts first.
+    courses = sorted(
+        inputCourses,
+        key=lambda course: -sum(
+            other in data.clashes[course] or lecturers[other] == lecturers[course]
+            for other in inputCourses if other != course
+        ),
+    )
     domains = {
         course: [(slot, room) for slot in data.slots for room in data.rooms]
         for course in courses
