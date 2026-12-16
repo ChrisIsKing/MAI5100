@@ -74,7 +74,7 @@ Two constraints I can identify are:
 1. Large exams go early: Courses like MTH1100 or ENG1100 usually are given early because of the amount of students that write them. This would be a soft constraint.
 2. Exam duration: A 2 hour paper cannot go in a 1 hour slot. This would be a hard constraint.
 
-Adding exam duration would involve adding a `courses[c]["duration]` to check the slot hours.
+- How to add: Adding exam duration would involve adding a `courses[c]["duration]` to check the slot hours.
 
 ### Bonus: improveTimetable (optional)
 
@@ -175,8 +175,6 @@ Final: `R1={B}, R2={G}, R3={B}, R4={R}, R5={B}, R6={R}, R7={R}, R8={B}, R9={G}, 
 | 15 | T = B | (all assigned) | No |
 
 Final colouring: ![Final Coloring of D2 Graph](../omesh_ramlagan/src/images/D2FinalColouring.jpg)
-
-### D3. Local search
 
 ### D3. Local search
 
@@ -288,36 +286,43 @@ reached its maximum possible value.
 
 ## Generative AI Log
 
+*Context: I used only Claude Code by setting up an environment and adding my project to give claude access to the code base. This will explain why my prompts are brief. However, I used GenAI as a collaboarator as instructed by only prompting and copying my written code for review by GenAI.*
+
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
-| Claude | | |
+| Claude | MAI5100\hw\hw1\submissions\omesh_ramlagan\src\csp.py I need to implement isConsistentWith Provide the algorithm | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: isConsistentWith | I used this to review and debug my code |
+| Claude | now provide the algorithm for nConflicts | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: nConflicts | I used this to review and debug my code |
+| Claude | now provide the algorithm for backtrackingSearch | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: backtrackingSearch | I used this to review and debug my code |
+| Claude | now provide the algorithm for mrv | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: mrv | I used this to review and debug my code |
+| Claude | now provide the algorithm for lcv | I used the answer to understand the algorithm to implement it in python code  |
+| Claude | Review my code: lcv | I used this to review and debug my code |
+| Claude | now provide the algorithm for forwardChecking | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: forwardChecking | I used this to review and debug my code |
+| Claude | now provide the algorithm for revise | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: revise | I used this to review and debug my code |
+| Claude | now provide the algorithm for ac3 | I used the answer to understand the algorithm to implement it in python code |
+| Claude | I get deque is not defined | I used this to debug my code - I realised I just needed to do an import `from collections import deque` |
+| Claude | Review my code: ac3 | I used this to review and debug my code |
+| Claude | now provide the algorithm for minConflicts | I used the answer to understand the algorithm to implement it in python code |
+| Claude | Review my code: minConflicts | I used this to review and debug my code |
+| Claude | I need to understand how to complete timetable.py buildCSP in line 83 | I used the answer to understand the algorithm to implement it in python code |
+| Claude | I am getting an warning on line 215 with maxAssigns | I was getting an warning because I had vscode python type inference settings on and the warning was just alerting me because of that |
+| Claude | Review my code: Exception csp.SearchLimitReached | |
+| Claude | I need help understanding why minConflicts work well | I did not quite understand this concept and used the explanation to try and understand what was going on |
+| Claude | What are some other constraints | I pasted my constraints I typed in written.md to see if I could identify more or to see if I was thinking on the right track |
+| Claude | How to add exam length | I needed help to understand how to add this to the timetabling problem. |
+| Claude | I need help on how to improve the ReflexAgent in multiAgents.py | I used this to understand the code and how I was going to extend and improve this function |
+| Claude | I need the algorithm to implement the minimax agent | I used the answer to understand the algorithm to implement it in python code |
+| Claude | show me code for minimax agent | I ended up asking for the code because I realised I wasn't going to get this |
+| Claude | I need to implement alpha-beta pruning | I used the answer to understand the algorithm to implement it in python code |
+| Claude | show me code version for alpha-beta pruning | I used this to see the code to determine if I was going on the right track |
+| Claude | I need to implement the expectimax agent: show me the code | I decided to ask for the code and I typed it myself in an effort to understand what was going on |
+| Claude | *pasted my constraint map for the Guyana Region Problem* Please review this constraint map for csp.py GUYANA REGIONS | |
+| Claude | Create a AC-3 tracing tool | I used this to create a little visual to help me understand how to do the step by step traching for Part D1.2 |
+| Claude | now help me with D2 forward checking | I needed help to understand how to approach this problem |
+| Claude | now help me with D3 local search | I needed help to understand the local search and I ended up copying the output because time is/was running out |
+| Claude | now help me with D4 game trees | I needed help to understand the local search and I ended up copying the output because time is/was running out |
