@@ -89,4 +89,8 @@ Final colouring:
 
 | Tool | What I asked | How I used the answer |
 |---|---|---|
-| | | |
+| Codex | Q6–Q8 — Explain constraint satisfaction, recursive backtracking, variable and value ordering, forward checking, arc consistency and min-conflicts. Suggest approaches for applying these techniques. | Used walkthroughs and reviewed suggested code (vetted through autograder tests) for backtracking, MRV, LCV, forward checking, AC-3, MAC and min-conflicts. |
+| Codex | Q9 — Explain how to formulate examination scheduling as a CSP, represent unary and binary constraints, and determine appropriate course neighbours and ordering. | Reviewed suggested code for scheduling constraints and test results to refine course ordering. |
+| Codex | C2.1 — Runn solver experiments across the three datasets and organizing the performance metrics into a results table. | Codex ran six solvers on three datasets and filled in the results table. |
+| Codex | Q1–Q5 — Explain heuristic evaluation, weight selection, recursive game-tree search, alpha-beta pruning and probabilistic ghost behaviour. Suggest suitable coding approaches | Used walkthroughs and reviewed suggested code (vetted through autograder tests) for heuristics, minimax, alpha-beta pruning and expectimax. |
+| Codex | General debugging and documentation — I used Codex to effeciently debug errors, validate solutions and refine documentation. | Used debugging help, autograder runs, extra tests and suggested wording for documentation. |
