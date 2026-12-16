@@ -202,7 +202,58 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         Returns the minimax action using self.depth and self.evaluationFunction
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def value(state, agentIndex, depth, alpha, beta):
+            # Terminal test: same as minimax.
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Who moves next, and at what depth: same as minimax.
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            if agentIndex == 0:
+                # Max node (Pacman).
+                v = float('-inf')
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    v = max(v, value(successor, nextAgent, nextDepth, alpha, beta))
+                    if v > beta:          # a ghost above will never allow this branch
+                        return v
+                    alpha = max(alpha, v)
+                return v
+            else:
+                # Min node (any ghost).
+                v = float('inf')
+                for action in actions:
+                    successor = state.generateSuccessor(agentIndex, action)
+                    v = min(v, value(successor, nextAgent, nextDepth, alpha, beta))
+                    if v < alpha:         # Pacman above will never come this way
+                        return v
+                    beta = min(beta, v)
+                return v
+
+        # Root is a max node: track the best action and keep updating alpha
+        # so later children can prune against it. Beta is +inf, so no pruning here.
+        nextAgent = 1 % numAgents
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        alpha = float('-inf')
+        beta = float('inf')
+        bestAction = None
+        bestValue = float('-inf')
+        for action in gameState.getLegalActions(0):
+            v = value(gameState.generateSuccessor(0, action), nextAgent, nextDepth, alpha, beta)
+            if v > bestValue:
+                bestValue = v
+                bestAction = action
+            alpha = max(alpha, bestValue)
+        return bestAction
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
@@ -217,7 +268,40 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         legal moves.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def value(state, agentIndex, depth):
+            # Terminal test: same as minimax.
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state)
+
+            # Who moves next, and at what depth: same as minimax.
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + 1 if nextAgent == 0 else depth
+
+            values = [value(state.generateSuccessor(agentIndex, action), nextAgent, nextDepth)
+                      for action in actions]
+
+            if agentIndex == 0:
+                return max(values)                 # Pacman still maximises
+            return sum(values) / len(values)       # ghost: average over uniformly random moves
+
+        # Root: Pacman picks the action with the highest expected value.
+        nextAgent = 1 % numAgents
+        nextDepth = 1 if nextAgent == 0 else 0
+
+        bestAction = None
+        bestValue = float('-inf')
+        for action in gameState.getLegalActions(0):
+            v = value(gameState.generateSuccessor(0, action), nextAgent, nextDepth)
+            if v > bestValue:
+                bestValue = v
+                bestAction = action
+        return bestAction
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
@@ -227,7 +311,38 @@ def betterEvaluationFunction(currentGameState: GameState):
     DESCRIPTION: <write something here so we know what you did>
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    if currentGameState.isWin():
+        return float('inf')
+    if currentGameState.isLose():
+        return float('-inf')
+
+    pos = currentGameState.getPacmanPosition()
+    foodList = currentGameState.getFood().asList()
+    capsules = currentGameState.getCapsules()
+    ghostStates = currentGameState.getGhostStates()
+
+    score = currentGameState.getScore()
+
+    # Food: fewer pellets left is better, and being near one is better.
+    score -= 4 * len(foodList)
+    if foodList:
+        closestFood = min(manhattanDistance(pos, food) for food in foodList)
+        score += 2.0 / closestFood
+
+    # Capsules: eating one lets Pacman eat ghosts for +200, so reward eating them.
+    score -= 20 * len(capsules)
+
+    # Ghosts: chase scared ones we can reach in time, keep away from active ones.
+    for ghost in ghostStates:
+        dist = manhattanDistance(pos, ghost.getPosition())
+        if ghost.scaredTimer > dist:
+            score += 100.0 / (dist + 1)
+        elif dist <= 1:
+            score -= 200
+        elif dist <= 3:
+            score -= 10.0 / dist
+
+    return score
 
 # Abbreviation
 better = betterEvaluationFunction
