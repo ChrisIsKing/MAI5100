@@ -13,7 +13,7 @@
 
 
 from util import manhattanDistance
-from game import Directions
+from game import Directions, Grid
 import random, util
 
 from game import Agent
@@ -75,7 +75,31 @@ class ReflexAgent(Agent):
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
         "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        if successorGameState.isLose():
+            return float('-inf')
+        if successorGameState.isWin():
+            return float('inf')
+
+        score = successorGameState.getScore()
+
+        foodList = newFood.asList()
+        if foodList:
+            closestFood = min(manhattanDistance(newPos, food) for food in foodList)
+            score += 1.0 / closestFood
+
+        for ghostState, scaredTime in zip(newGhostStates, newScaredTimes):
+            ghostDist = manhattanDistance(newPos, ghostState.getPosition())
+            if scaredTime > ghostDist:
+                score += 20.0 / (ghostDist + 1)
+            elif ghostDist <= 1:
+                score -= 500
+            elif ghostDist <= 3:
+                score -= 10.0 / ghostDist
+
+        if action == Directions.STOP:
+            score -= 10
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
