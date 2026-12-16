@@ -310,37 +310,81 @@ def revise(csp, domains, Xi, Xj):
     domains[Xj] satisfies the constraint between Xi=x and Xj=y.
     Return True if anything was removed.
     """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    
+    revised = False
+
+    for valueX in list(domains[Xi]):
+        hasSupport = False
+
+        for valueY in domains[Xj]:
+            if csp.consistent(Xi, valueX, Xj, valueY):
+                hasSupport = True
+                break
+
+        if not hasSupport:
+            domains[Xi].remove(valueX)
+            revised = True
+
+    return revised
+
 
 
 def ac3(csp, domains=None, queue=None):
-    """
-    Enforce arc consistency. `domains` defaults to csp.domains and is
-    modified in place. `queue` defaults to every arc (Xi, Xj) with Xj a
-    neighbor of Xi. Return False if some domain becomes empty, else True.
-    """
+    """Enforce arc consistency using AC-3."""
     if domains is None:
         domains = csp.domains
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+
+    if queue is None:
+        queue = [
+            (Xi, Xj)
+            for Xi in csp.variables
+            for Xj in csp.neighbors[Xi]
+        ]
+    else:
+        queue = list(queue)
+
+    while queue:
+        Xi, Xj = queue.pop(0)
+
+        if revise(csp, domains, Xi, Xj):
+            if not domains[Xi]:
+                return False
+
+            for Xk in csp.neighbors[Xi]:
+                if Xk != Xj:
+                    queue.append((Xk, Xi))
+
+    return True
 
 
 def mac(csp, var, value, assignment, domains):
-    """
-    Maintaining arc consistency: an inference function for
-    backtrackingSearch. After var=value, restrict domains[var] to [value],
-    then run AC-3 starting from the arcs (B, var) for every unassigned
-    neighbor B of var.
+    """Maintain arc consistency after assigning var=value."""
+    originalDomains = {
+        v: list(domains[v])
+        for v in csp.variables
+    }
 
-    Return a list of (variable, removedValue) pairs (including the values
-    removed from var itself), or None on failure. On success, leave
-    `domains` modified. On failure, restore every value you removed before
-    returning None, so `domains` is exactly as it was before the call.
-    (forwardChecking follows the same contract.)
-    """
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    domains[var][:] = [value]
+
+    queue = [
+        (neighbor, var)
+        for neighbor in csp.neighbors[var]
+        if neighbor not in assignment
+    ]
+
+    if not ac3(csp, domains, queue):
+        for v in csp.variables:
+            domains[v][:] = originalDomains[v]
+        return None
+
+    removals = []
+
+    for v in csp.variables:
+        for oldValue in originalDomains[v]:
+            if oldValue not in domains[v]:
+                removals.append((v, oldValue))
+
+    return removals
 
 
 # ---------------------------------------------------------------------------
