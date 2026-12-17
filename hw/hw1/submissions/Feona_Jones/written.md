@@ -108,6 +108,13 @@ graph LR
     R7 --- R10
     R8 --- R9
     R8 --- R10
+    classDef red fill:#ffcccc,stroke:#bb2222,color:#222222,stroke-width:2px
+classDef green fill:#c7f2cc,stroke:#228844,color:#222222,stroke-width:2px
+classDef blue fill:#cce3ff,stroke:#2266bb,color:#222222,stroke-width:2px
+
+class R4,R6,R7 red
+class R2,R9,R10 green
+class R1,R3,R5,R8 blue
 ```
 
 **2. AC-3 trace**
