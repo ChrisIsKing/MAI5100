@@ -10,6 +10,19 @@
 Paste the "Provisional grades" block from `python autograder.py --no-graphics`:
 
 ```
+Provisional grades
+==================
+Question q1: 4/4
+Question q2: 5/5
+Question q3: 5/5
+Question q4: 5/5
+Question q5: 6/6
+Question q6: 6/6
+Question q7: 5/5
+Question q8: 4/4
+Question q9: 8/8
+------------------
+Total: 48/48
 ```
 
 ---
@@ -173,9 +186,46 @@ In N-queens (one queen per column, cost = attacking pairs), a local minimum is a
 
 ### D4. Game trees
 
-1. Root value, action, and leaves not evaluated:
+1. Root value, action and leaves not evaluated:
+Minimax values (bottom-up): 
+ - MAX nodes are 12, 8 | 6, 16 | 2, 9. 
+ - MIN nodes are 8, 6, 2. 
+ - The root is max(8, 6, 2) = 8.
+
+Root value = 8. MAX should take the left action.
+
+Alpha-beta, left to right:
+
+| Node | alpha, beta on entry | Value | Pruned? |
+|---|---|---|---|
+| Root | (−∞, +∞) | 8 | |
+| Left MIN | (−∞, +∞) | 8 | no |
+| Left-left MAX (3, 12) | (−∞, +∞) | 12 | no |
+| Left-right MAX (8, 2) | (−∞, 12) | 8 | no |
+| Middle MIN | (8, +∞) | ≤ 6 | yes, after its first child |
+| Middle-left MAX (4, 6) | (8, +∞) | 6 | no |
+| Middle-right MAX (16, 5) | not visited | | pruned |
+| Right MIN | (8, +∞) | ≤ 2 | yes, after its first child |
+| Right-left MAX (2, 1) | (8, +∞) | 2 | no |
+| Right-right MAX (7, 9) | not visited | | pruned |
+
+After the left MIN returns 8, the root has alpha = 8. In the middle branch the first MAX child returns 6, which is ≤ 8, so MIN can only be 6 or lower and MAX will never choose it. The right branch is pruned the same way after its first child returns 2.
+
+Leaves not evaluated: 16, 5, 7, 9.
+
 2. Expectimax root value and action; why Pacman might prefer expectimax:
+
+Replace each MIN node with the average of its two children:
+- left: (12 + 8) / 2 = 10
+- middle: (6 + 16) / 2 = 11
+- right: (2 + 9) / 2 = 5.5
+
+New root value = 11 and the action is the middle branch.
+
+Pacman might prefer expectimax because real ghosts do not always play the move that is worst for Pacman. Some move randomly or sub-optimally. Minimax assumes the worst case and can make Pacman too cautious, rejecting a move that is good on average. Expectimax models that uncertainty.
+
 3. Non-zero-sum games:
+Alpha-beta pruning relies on the game being zero-sum so what is bad for one player is good for the other player. That is what lets a bound on the opponent's best reply rule out a whole branch. If the players have different utility functions, the opponent chooses what is best for its own utility, not what is worst for the other. A branch that looks bad for one player may still be what the opponent picks, so the bounds no longer justify pruning and in general alpha-beta cannot prune safely.
 
 ---
 
@@ -221,6 +271,23 @@ In N-queens (one queen per column, cost = attacking pairs), a local minimum is a
 | Claude | How to do backtracking with forward checking by hand (D2), and why my first attempt used the wrong variable order. | Claude explained the method, caught the wrong order and the merged row 8, and filled in rows 13 to 15 and the table format. I did rows 1 to 12 myself and checked the rest against my own working. |
 
 | Claude | D3 local search: the simulated annealing probabilities and the N-queens local minimum. | Claude explained the formula and I computed the exponents myself. | 
+
+| Claude | How to do alpha-beta pruning and expectimax by hand on the D4 game tree and what the non-zero-sum question is asking. | Claude explained the method (alpha and beta, when a branch is pruned, how to average chance nodes) and asked me to compute the minimax values first. I used that to check my own understanding of the tree. |
+
+| Claude | Filling in the D4 answers in the `written.md` template. | Claude worked the tree and drafted the answers: root value 8 via the left action, unevaluated leaves 16, 5, 7 and 9, expectimax root value 11 via the middle action, and the non-zero-sum explanation. I checked the pruning and values against my own working and reworded the explanations. |
+
+| Claude | Asking Claude to explain the alpha-beta table. | Claude explained what alpha, beta, value and pruned mean and walked through each row. I used it to check that I could redo the pruning myself. |
+
+| Claude | How to write the reflex agent's evaluation function (q1): which features to use. | Claude explained the idea (food distance as a reciprocal, penalty for nearby non-scared ghosts) and gave a skeleton with blanks. I filled them in, fixed what was failing at first, and tested with the q1 autograder. |
+
+| Claude | How to write multi-agent minimax (q2): how agent turns and depth work with several ghosts. | Claude explained the structure and gave a skeleton with three blanks. I answered the agent-order and depth questions myself Claude supplied the blank answers (0, max, min) after my first attempts and I tested it with the q2 autograder. |
+
+| Claude | How to extend my minimax (q2) to alpha-beta pruning (q3) and why pruning must not use equality. | My answers to the pruning questions were wrong, so Claude explained the equality rule and how alpha updates at the root, then provided a code template for me to fill up different parts and I did. |
+
+| Claude | How to turn minimax into expectimax (q4): what ghost nodes should return. | Claude explained that random ghosts return the average of their children instead of the minimum. I copied my q2 getAction function into ExpectimaxAgent and changed the ghost line to the average and tested it with the q4 autograder. |
+
+| Claude | How to design the q5 evaluation function: which features of a state matter (food distance, pellets left, capsules, ghosts). | Claude explained the idea and gave a skeleton with three blanks (`nearestFood + 1`, `capsules`, and the ghost penalty of 500). I filled them in, ran the q5 autograder, and got 10 wins out of 10 with an average score of 1044.5. |
+| Claude | Explaining each line of the q5 function and the reasoning behind the weights. | My first explanations were wrong (I thought the function scares the ghosts), so Claude corrected them. The function only scores states: the pellet penalty rewards eating food, and the large ghost penalty makes the search avoid being caught. I can now explain this in my own words. | 
 
 
 
