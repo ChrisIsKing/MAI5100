@@ -9,7 +9,7 @@ __pycache__/
 .qodo/
 
 # students submit via pull requests into hw/*/submissions/<name>/
-projects/
+projects/submissions/
 
 # office lock files
 ~$*
