@@ -90,6 +90,10 @@ def buildCSP(data):
    
     # assign list of course number (course.keys() to variable variables)
     # Schedule high-enrolment courses first on MRV ties
+    # 1. Order variables so most-constrained courses win MRV ties:
+    #    - fewest available slots first (lecturer unavailability)
+    #    - most student clashes first (H1)
+    #    - largest enrolment first (H3)
     variables = sorted(
         courses.keys(),
           key=lambda c: (
@@ -100,13 +104,6 @@ def buildCSP(data):
     )
 
     
-    #  from data.students build a set of enrolled students
-   # student_set = {c: set() for c in variables}
-   # for student, enrolled_courses in data.students.items():
-    #    for c in enrolled_courses:
-     #       if c in student_set:
-     #           student_set[c].add(student)
-   
     #define domains as per (slot,room) using course code (variables) 
     sorted_rooms = sorted(rooms, key=lambda r: rooms[r])
     domain_values = [(slot, room) for slot in slots for room in sorted_rooms]
@@ -126,8 +123,6 @@ def buildCSP(data):
         if course_info ['enrolment'] > rooms[room]:
             return False 
     
-    #look for course lecturer before applying H4
-        #course_lecturer = course_info['lecturer']
     # H4 course cannot be in a slot where lecture is unavailable
         if slot in data.unavailable.get(course_info['lecturer'], []):
             return False 

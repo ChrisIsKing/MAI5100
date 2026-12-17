@@ -324,7 +324,7 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
                     bestValue = max(bestValue, expectimax(nextAgent, nextDepth, successor))
                 return bestValue
 
-            # Ghost's turn (Chance / Expectation node)
+            # Ghost's turn (Chance / Expectation node)---decision based on prediction of expected move from legatActions
             else:
                 expectedValue = 0.0
                 probability = 1.0 / len(legalActions)
@@ -354,17 +354,11 @@ def betterEvaluationFunction(currentGameState: GameState):
     evaluation function (question 5).
 
     DESCRIPTION: <write something here so we know what you did>
-    """
-    "*** YOUR CODE HERE ***"
-def betterEvaluationFunction(currentGameState):
-    """
-    Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
-    evaluation function (question 5).
-
-    DESCRIPTION: Combines the current game score with inverse distances to the
+    Combines the current game score with inverse distances to the
     closest food, active capsules, and scared ghosts, while applying a heavy
     penalty when an active ghost is within striking distance.
     """
+    "*** YOUR CODE HERE ***"
     if currentGameState.isWin():
         return float('inf')
     if currentGameState.isLose():
@@ -408,6 +402,5 @@ def betterEvaluationFunction(currentGameState):
 
     return score
 
-
-# Abbreviation
+# Give evaluationFunction a name so that it can be found within multiAgentSearchAgent when called by autograder for q5
 better = betterEvaluationFunction

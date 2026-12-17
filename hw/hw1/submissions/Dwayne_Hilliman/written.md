@@ -95,11 +95,11 @@ Method, and back-to-back count before and after on `ug_medium`:
 ### D1. Arc consistency by hand
 
 ## 1. Constraint graph: Guyana Administrative Regions
-![Guyana Constraint Graph](Dwayne_Hilliman_constraint_graph.png)
+![Guyana Constraint Graph](Dwayne_Hilliman_contraint_graph1.png)
 
 
 2. AC-3 trace (queue and domain reductions, in order):
-
+```
 Definition of abbreviations as per csp.py and assingment of domain colors based on question 
 R---Red    G---Green           B---Blue
 
@@ -172,7 +172,8 @@ Added arcs to the queue (enqueue)
 50. (R3, R2)
 51. (R7, R1)
 
-description of Steps of AC-3 being executed
+Description of Steps of AC-3 being executed
+
 At every step an arc (Xi, Xj) will be poped from the queue(FIFO) and there domains will be checked  for consistency based on contraints pruning Xi in the process. After pruning all neighbors of Xi in the form [Xj Xi] NOT in the queue will be pushed at the bottom of the queue [enqueue] avoidng duplicates. 
 
 Step 1: Pop (R1{R, G, B}, R7{R, G, B}) -----no domian changes [queue = 35]     [Algorithm_Starts]
@@ -181,7 +182,7 @@ Step 3: Pop (R2{R, G, B}, R1{R, G, B}) -----no domain changes [queue = 33]
 Step 4: Pop (R2{R, G, B}, R7{R, G, B}) -----no domain changes [queue = 32]
 Step 5: Pop (R2{R, G, B}, R3{R, G, B}) -----no domain changes [queue = 31]
 Step 6: Pop (R3{R, G, B}, R7{R, G, B}) -----no domain changes [queue = 30]
-Step 7: Pop (R3{R, G, B}, R4{R}) -----Remove 'Red' from R3 since R4={R} ; queue = 30 [30-1+1] ; R3 = {G, B} enqueue = 1 (R2, R3) [other neighbors of R3 in queue]
+Step 7: Pop (R3{R, G, B}, R4{R}) ----Remove 'Red' from R3 since R4={R} ; queue = 30 [30-1+1] ; R3 = {G, B} enqueue = 1 (R2, R3) [other neighbors of R3 in queue]
 Step 8: Pop (R3{G, B}, R2{R, G, B}) -----no domain changes [queue = 29]
 Step 9: Pop (R3{G, B}, R10{G}) -----Remove 'Green' from R3 since R10={G} ; queue = 28 ; R3 = {B} enqueue = 0 [all neighbors of R3 already in the queue ]
 Step 10: Pop (R4{R}, R3{B}) ----no domain changes [queue = 27]
@@ -238,7 +239,9 @@ R7 = 'R'
 R8 = 'B'
 R9 = 'G'
 R10 = 'G' - fixed 
-
+```
+# Guyana Map colored following AC-3 algorithm
+![Guyana Constraint Graph](Dwayne_Hilliman_contraint_graph_AC-3_Coloring.png)
 
 3. What AC-3 alone tells you:
 Answer 
@@ -251,14 +254,46 @@ Answer
 Two colours are impossible because all regions have a minimum of two ajacent regions which would mean 3 regions at minimum will be ajacent to each other. This means that you will need to have a minimum of 3 colours to achieve the contraint of 'different color for ajacent regions.
 
 ### D2. Backtracking with forward checking (R&N 6.8, adapted)
+```
+Solving a 3-coloring search problem using backtracking with forward checking 
+Nodes(8): A1, A2, A3, A4, H, T, F1, F2 
+Variable order: A1, H, A4, F1, A2, F2, A3, T 
+Value or order [domains]:{'Red','Green','Blue'}
+Abbreviations: R-'Red'   G-'Green'    B-'Blue'
 
-| Step       | Assignment | Domains after forward checking | Backtrack? |
-|------------|------------|--------------------------------|------------|
-| 1          | A1 =       |                                |            |
+Connections(19): 
+A1 -> A2,H
+A2 -> A1, A3, H
+A3 -> A2, A4, H
+A4 -> A3, H
+H -> A1, A2, A3, A4, T
+T -> F1, F2
+F1 -> T
+F2 -> T
+contraints: 3 coloring - 
+1. R != G   
+2. G != B 
+3. R != B   
+
+| Step       | Assignment |        Domains after forward checking                              | Backtrack? |
+|------------|------------|--------------------------------------------------------------------|------------|
+| 0          |(initial)   |(A1, H, A4, F1, A2, F2, A3, T) = {R,G,B}                            |    No      |      
+| 1          | A1 = R     |A1={R}, (A2, H)={G,B}, (A4, F1, F2, A3, T) = {R,G,B}                |    No      |
+| 2          | H =  G     |A1={R}, H={G}, A2={B}, (A3,A4,T)={R,B}, (F1, F2) = {R,G,B}          |    No      |
+| 3          | A4 = R     |A1={R}, H={G}, A4{=R}, A3={B}, T={R,B}, (F1, F2) = {R,G,B}          |    NO      |
+| 4          | F1 = R     |A1={R}, H={G}, A4={R}, A3={B}, T={B}, F1={R}, F2={R,G,B}            |    No      |
+| 5          | A2 = B     |A1={R}, H={G}, A4={R}, A3={null}, T={B}, F2={R,G,B}                 |    YES     |
+| Back       |Undo F1 = R |A1={R}, H={G}, A4={R}, A3={B}, T={B}, (F1,F2)= {R,G,B}              |    YES     |
+| 6          |try F1 = G  |A1={R}, H={G}, A4={R}, A3={B}, T={B}, F1={G}, F2={R,G,B}            |    NO      |
+| 8          | A2 = B     |                                |            |
+| 9          | F2 =       |                                |            |
+| 10         | A3 =       |                                |            |
+| 11         | T  =       |                                |            |
+|
 
 
 Final colouring:
-
+```
 ### D3. Local search
 
 1. 
@@ -276,14 +311,8 @@ Final colouring:
 
 | Tool  |         What I asked                            |           How I used the answer                                                   |
 |-------|-------------------------------------------------|-----------------------------------------------------------------------------------|
-| Gemini|  How to fork a respository and clone the fork   | It guided me in creating my submission folder                                     |
-| Gemini|  Why Reverse Ordering Matters in Pacman for DFS | To support by testing that reverse DFS is not always best                         |
-| Gemini|  error fix of continuous 1653 nodes for pacman  | fix a line of code with a zip commannd for question that kept failing autograder  |
-| Gemini|  pacman pass autograder ;freez with astar search| was able to be guided to fix a few bugs within the foodHeurisitc object           |
-| Gemini|  review of branching factor as a function of n  | combine my understanding of branching factor to complete the formula for q8       |
-| Gemini|  DFS with limit 3                               | As a form of verification or proof for my expanion of nodes using this search     |
-| Gemini|  breakdown of haversineKm distance formula      | Guide in calculating the Euclidean distance for the Guyana road network problem   |
-| Gemini|  Question 9 FAIL: test_cases\q9\model_hours.test| fix error by making costMode="km" the 4th parameter in GuyanaRouteProblem class   |
-| Gemini|  finding maximum speed limit for a path         | For question 10 I wanted to verify my calcuation and formula for maximum speed    |
-
-
+| Gemini|  How to fix the revise function to pass autograder| had to change iteration in revise function for x in domains[Xi][:]:             |
+| Gemini|  Why 3_mac_sudoku_hard.test Fails               | Help to remove duplicate arcs in queues                                           |
+| Gemini|  backtracking and MCV objects cause 1201 instead of 1101 solutions to sudoku | how to create exact domain snapshot in backtrackingSearch preserving original domain order on backtrack|
+| Gemini| failing text 4 on error ‘Search limit reached ‘| Adjust the initial sorting  of the variable values used in buildCSP |
+| Gemini|  mimimax function failing and highligted error  | Init had one indentation causing it or minimax agent not to inherit from multiagentSearch   |
