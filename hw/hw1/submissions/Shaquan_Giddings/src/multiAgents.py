@@ -67,15 +67,40 @@ class ReflexAgent(Agent):
         Print out these variables to see what you're getting, then combine them
         to create a masterful evaluation function.
         """
+
+
         # Useful information you can extract from a GameState (pacman.py)
         successorGameState = currentGameState.generatePacmanSuccessor(action)
+
+
         newPos = successorGameState.getPacmanPosition()
         newFood = successorGameState.getFood()
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
+
+
         "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        score = successorGameState.getScore()
+
+        if newFood:
+            nearestFood = min(manhattanDistance(newPos, food) for food in newFood)
+            score += 10.0 / (nearestFood + 1)
+
+        for ghostState in newGhostStates:
+            distance = manhattanDistance(newPos, ghostState.getPosition())
+
+            if (x > 0 for x in newScaredTimes):
+                score += 50.0 / (distance + 1)
+            elif distance <= 1:
+                return -float('inf')
+            else:
+                score -= 5.0 / distance
+
+        if action == Directions.STOP:
+            score -= 10
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
@@ -136,7 +161,49 @@ class MinimaxAgent(MultiAgentSearchAgent):
         Returns whether or not the game state is a losing state
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        bestScore = -float('inf')
+        bestAction = None
+
+
+        for action in gameState.getLegalActions(self.index):
+            successorGameState = gameState.generateSuccessor(self.index, action)
+            score = self.value(successorGameState, depth=0, agentIndex=1)
+            if score > bestScore:
+                bestScore, bestAction = score, action
+
+        return bestAction
+
+
+
+    def value(self, gameState: GameState, depth: int, agentIndex: int):
+        if gameState.isWin() or gameState.isLose() or depth == self.depth:
+            return self.evaluationFunction(gameState)
+
+        if agentIndex == 0:
+            return self.maxValue(gameState, depth)
+        return self.minValue(gameState, depth, agentIndex)
+
+    def maxValue(self, gameState: GameState, depth: int):
+        best = -float('inf')
+        for action in gameState.getLegalActions(0):
+            successorGameState = gameState.generateSuccessor(0, action)
+            best = max(best, self.value(successorGameState, depth, 1))
+        return best
+
+    def minValue(self, gameState: GameState, depth: int, agentIndex: int):
+        best = float('inf')
+        nextAgent = agentIndex + 1
+        nextDepth = depth
+
+        if nextAgent == gameState.getNumAgents():
+            nextAgent = 0
+            nextDepth = depth + 1
+
+        for action in gameState.getLegalActions(agentIndex):
+            successorGameState = gameState.generateSuccessor(agentIndex, action)
+            best = min(best, self.value(successorGameState, nextDepth, nextAgent))
+
+        return best
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
@@ -148,7 +215,63 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         Returns the minimax action using self.depth and self.evaluationFunction
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        alpha = -float('inf')
+        beta = float('inf')
+        bestScore = -float('inf')
+        bestAction = None
+
+        for action in gameState.getLegalActions(0):
+            successorGameState = gameState.generateSuccessor(0, action)
+            score = self.value(successorGameState, 0, 1, alpha, beta)
+
+            if score > bestScore:
+                bestScore, bestAction = score, action
+
+            alpha = max(alpha, bestScore)
+        return bestAction
+
+    def value(self, gameState: GameState, depth: int, agentIndex: int, alpha: float, beta: float):
+        if gameState.isWin() or gameState.isLose() or depth == self.depth:
+            return self.evaluationFunction(gameState)
+
+        if agentIndex == 0:
+            return self.maxValue(gameState, depth, alpha, beta)
+
+        return self.minValue(gameState, depth, agentIndex, alpha, beta)
+
+
+    def maxValue(self, gameState: GameState, depth: int, alpha, beta):
+        v = -float('inf')
+
+        for action in gameState.getLegalActions(0):
+            successorGameState = gameState.generateSuccessor(0, action)
+            v = max(v, self.value(successorGameState, depth, 1, alpha, beta))
+
+            if v > beta:
+                return v
+
+            alpha = max(alpha, v)
+
+        return v
+
+    def minValue(self, gameState: GameState, depth: int, agentIndex: int, alpha, beta):
+        v = float('inf')
+        nextAgent = agentIndex + 1
+        nextDepth = depth
+
+        if nextAgent == gameState.getNumAgents():
+            nextAgent = 0
+            nextDepth = depth + 1
+
+        for action in gameState.getLegalActions(agentIndex):
+            successorGameState = gameState.generateSuccessor(agentIndex, action)
+            v = min(v, self.value(successorGameState, nextDepth, nextAgent, alpha, beta))
+            if v < alpha:
+                return v
+
+            beta = min(beta, v)
+
+        return v
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
@@ -163,7 +286,48 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         legal moves.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        bestScore = -float('inf')
+        bestAction = None
+
+        for action in gameState.getLegalActions(self.index):
+            successorGameState = gameState.generateSuccessor(self.index, action)
+            score = self.value(successorGameState, depth=0, agentIndex=1)
+            if score > bestScore:
+                bestScore, bestAction = score, action
+
+        return bestAction
+
+    def value(self, gameState: GameState, depth: int, agentIndex: int):
+        if gameState.isWin() or gameState.isLose() or depth == self.depth:
+            return self.evaluationFunction(gameState)
+
+        if agentIndex == 0:
+            return self.maxValue(gameState, depth)
+        return self.expValue(gameState, depth, agentIndex)
+
+    def maxValue(self, gameState: GameState, depth: int):
+        best = -float('inf')
+        for action in gameState.getLegalActions(0):
+            successorGameState = gameState.generateSuccessor(0, action)
+            best = max(best, self.value(successorGameState, depth, 1))
+        return best
+
+    def expValue(self, gameState: GameState, depth: int, agentIndex: int):
+        actions = gameState.getLegalActions(agentIndex)
+        nextAgent = agentIndex + 1
+        nextDepth = depth
+
+        if nextAgent == gameState.getNumAgents():
+            nextAgent = 0
+            nextDepth = depth + 1
+
+        total = 0.0
+
+        for action in actions:
+            successorGameState = gameState.generateSuccessor(agentIndex, action)
+            total += self.value(successorGameState, nextDepth, nextAgent)
+
+        return total / len(actions)
 
 def betterEvaluationFunction(currentGameState: GameState):
     """

@@ -108,7 +108,6 @@ def buildCSP(data):
 
 
     def binary(A, a, B, b):
-        print(A)
         if a[0] == b[0] and a[1] == b[1]:
             return False
         if a[0] == b[0] and frozenset((A, B))  in mustDifferInSlot:
