@@ -269,10 +269,35 @@ def betterEvaluationFunction(currentGameState: GameState):
     Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
     evaluation function (question 5).
 
-    DESCRIPTION: <write something here so we know what you did>
+    DESCRIPTION: <Subtracting per remaining pellets means that pacman is closer 
+    to winning the game. When the penalty for each pellet is subtracted, this 
+    makes a state with less food scores higher so the search will prefer moves
+    that eat food. The penalty is large because being caught by a ghost will 
+    end the game and will incur a loss. The 600 penalty is large so that the 
+    search any state with a non-scared ghost as terrible and avoids it even 
+    there is food nearby.>
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    position = currentGameState.getPacmanPosition()
+    foodList = currentGameState.getFood().asList()
+    ghostStates = currentGameState.getGhostStates()
+    capsules = currentGameState.getCapsules()
+
+    score = currentGameState.getScore()
+
+    if foodList:
+        nearestFood = min(manhattanDistance(position, n) for n in foodList)
+        score += 1.0 / nearestFood + 1
+    score -= 4 * len(foodList)
+    score -= 20 * len(capsules)
+
+    for ghost in ghostStates:
+        d = manhattanDistance(position, ghost.getPosition())
+        if ghost.scaredTimer > 0:
+            score += 2.0 / (d + 1)
+        elif d <= 1:
+            score -= 600
+
+    return score
 
 # Abbreviation
 better = betterEvaluationFunction
