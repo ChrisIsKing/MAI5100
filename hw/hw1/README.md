@@ -401,7 +401,7 @@ Consider the graph with 8 nodes $A_1, A_2, A_3, A_4, H, T, F_1, F_2$. $A_i$ is c
 
 The autograder in this repository is a **self-check**. Final grades also use hidden test cases (including new timetabling instances), and code may be reviewed by hand. The correctness of your implementation, not the autograder's judgement, determines your score.
 
-**Late policy:** Homeworks cannot be turned in late unless an extension is granted at least 24 hours before the deadline. The midterm is on December 19, so plan to finish early.
+**Late policy:** You have **4 late days** for the semester, and HW1 is the first homework they apply to. After they are used up, you lose 10% per day late, and submissions more than 3 days late are not accepted. See the [course late policy](../../README.md#late-policy). The midterm is on December 19, so plan to finish early.
 
 ---
 
