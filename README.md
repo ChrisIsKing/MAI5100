@@ -21,6 +21,18 @@ Graduate-level introduction to AI: intelligent agents, search, constraint satisf
 | [archive/2025/](archive/2025/) | Frozen material from the first iteration (slides, homeworks, midterm, old syllabus) |
 | [hw/](hw/) | Homeworks for this iteration (added as released) |
 
+## Midterm: Saturday 19 December 2026
+
+> **The midterm is on Moodle: [MAI 5100 Midterm](https://moodle.uog.edu.gy/course/view.php?id=4752)**
+
+- **Opens:** Saturday 19 December, **9:00 AM** Guyana time. **Due:** Saturday 19 December, **2:00 PM** Guyana time.
+- You may start any time after 9:00 AM. Allow about **2.5 hours**, and make sure your submission is uploaded by **2:00 PM at the latest**. Late submissions are not accepted.
+- **Coverage:** weeks 1–6 (search, heuristics, CSPs, local search, games, expectimax, utilities, and MDPs). Reinforcement learning is not examined.
+- **Answers must be handwritten** (on paper, or handwritten on a tablet). Put your name and USI on every page, scan or photograph all pages into **one PDF**, and upload it to Moodle.
+- **Open notes:** your own notes and the course materials are allowed. Other people, websites, and AI tools are not.
+- **Questions during the exam:** Dr. Clarke will be on the usual class Zoom from **9:00 to 11:00 AM** Guyana time to answer questions.
+- If you have trouble uploading, email your PDF to christopher.clarke@uog.edu.gy before 2:00 PM.
+
 ## Homeworks
 
 | Homework | Topics | Released | Due |
@@ -42,7 +54,7 @@ The schedule may be adjusted as the course proceeds; changes will be announced b
 | 4 | Nov 28 | Constraint satisfaction problems; local search | [Slides](lectures/week04/) |
 | 5 | Dec 5 | Adversarial search; expectimax and utilities | [Slides](lectures/week05/) |
 | 6 | Dec 12 | Course project; MDPs; reinforcement learning | [Slides](lectures/week06/) |
-| 7 | Dec 19 | Midterm / review | |
+| 7 | Dec 19 | **Midterm** (on Moodle, 9:00 AM – 2:00 PM) | [Midterm on Moodle](https://moodle.uog.edu.gy/course/view.php?id=4752) |
 | | Dec 26 | *No class (holiday)* | |
 | | Jan 2 | *No class (holiday)* | |
 | 8 | Jan 9 | Probability and Bayes rule | |
