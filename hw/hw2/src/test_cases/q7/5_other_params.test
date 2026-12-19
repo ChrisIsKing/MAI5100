@@ -1,0 +1,4 @@
+class: "EDWCTest"
+check: "transitions"
+params: "{'maxLevel': 3, 'switchProb': 0.0, 'inflow': {'dry': {0: 0.5, 1: 0.5}, 'wet': {1: 0.25, 2: 0.75}}, 'levelReward': {0: -1.0, 1: 1.0, 2: 1.0, 3: -1.0}, 'start': ('wet', 1)}"
+cases: "[(('dry', 3), 'hold'), (('wet', 2), 'sluice'), (('wet', 0), 'relief')]"

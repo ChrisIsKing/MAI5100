@@ -1,0 +1,8 @@
+# Solution for test_cases/q7/3_rewards.test
+answer: """
+('dry', 2) hold ('dry', 3): 2.000000
+('wet', 3) sluice ('dry', 0): -5.000000
+('wet', 5) relief ('wet', 5): -9.000000
+('wet', 5) hold 'BREACH': -100.000000
+('dry', 4) relief 'BREACH': -106.000000
+"""

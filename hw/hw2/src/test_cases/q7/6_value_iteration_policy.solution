@@ -1,0 +1,15 @@
+# Solution for test_cases/q7/6_value_iteration_policy.test
+answer: """
+('dry', 0): hold -5.0561
+('dry', 1): hold -0.4938
+('dry', 2): hold -0.9134
+('dry', 3): sluice -3.3166
+('dry', 4): relief -6.8295
+('dry', 5): relief -9.7199
+('wet', 0): hold -2.6878
+('wet', 1): hold -2.3794
+('wet', 2): sluice -4.4832
+('wet', 3): sluice -8.0730
+('wet', 4): relief -10.5869
+('wet', 5): relief -15.0072
+"""
