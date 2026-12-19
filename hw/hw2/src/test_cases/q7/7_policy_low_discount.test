@@ -1,0 +1,5 @@
+class: "EDWCTest"
+check: "policy"
+discount: "0.5"
+iterations: "100"
+params: "{'switchProb': 0.1}"

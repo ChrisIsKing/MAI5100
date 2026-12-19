@@ -39,6 +39,7 @@ Graduate-level introduction to AI: intelligent agents, search, constraint satisf
 |---|---|---|---|
 | [HW0: Search](hw/hw0/) | Uninformed and informed search, heuristics, route planning in Guyana, search vs. LLMs | Oct 31 | Nov 28 |
 | [HW1: CSPs and Adversarial Search](hw/hw1/) | Multi-agent Pac-Man, a CSP solver built from scratch, UG exam timetabling, written problems | Nov 28 | Wed Dec 16 |
+| [HW2: MDPs and Reinforcement Learning](hw/hw2/) | Value iteration and Q-learning for Gridworld and Pac-Man, managing the East Demerara Water Conservancy as an MDP, written problems | Dec 19 | Wed Jan 13 |
 
 ## Schedule
 
@@ -57,7 +58,7 @@ The schedule may be adjusted as the course proceeds; changes will be announced b
 | 7 | Dec 19 | **Midterm** (on Moodle, 9:00 AM – 2:00 PM) | [Midterm on Moodle](https://moodle.uog.edu.gy/course/view.php?id=4752) |
 | | Dec 26 | *No class (holiday)* | |
 | | Jan 2 | *No class (holiday)* | |
-| 8 | Jan 9 | Probability and Bayes rule | |
+| 8 | Jan 9 | Reinforcement learning II: exploration and approximate Q-learning; probability and Bayes' rule; project proposal pitches | [Slides](lectures/week08/) (posted early for HW2) |
 | 9 | Jan 16 | Bayes nets: representation and independence | |
 | 10 | Jan 23 | Bayes nets: inference | |
 | 11 | Jan 30 | Markov models and HMMs | |

@@ -1,0 +1,6 @@
+# Solution for test_cases/q7/5_other_params.test
+answer: """
+('dry', 3) hold: [("'BREACH'", 0.5), ("('dry', 3)", 0.5)]
+('wet', 2) sluice: [("'BREACH'", 0.3), ("('wet', 2)", 0.15), ("('wet', 3)", 0.55)]
+('wet', 0) relief: [("('wet', 1)", 0.25), ("('wet', 2)", 0.75)]
+"""

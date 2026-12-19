@@ -1,0 +1,15 @@
+# Solution for test_cases/q7/7_policy_low_discount.test
+answer: """
+('dry', 0): hold -2.5447
+('dry', 1): hold 1.5744
+('dry', 2): hold 2.2054
+('dry', 3): sluice 0.3295
+('dry', 4): relief -3.9208
+('dry', 5): relief -5.5464
+('wet', 0): hold 0.2301
+('wet', 1): hold 1.5379
+('wet', 2): hold 0.1211
+('wet', 3): sluice -2.2484
+('wet', 4): relief -5.5955
+('wet', 5): relief -8.6179
+"""

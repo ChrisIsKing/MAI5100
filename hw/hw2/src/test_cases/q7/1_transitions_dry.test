@@ -1,0 +1,3 @@
+class: "EDWCTest"
+check: "transitions"
+cases: "[(('dry', 2), 'hold'), (('dry', 2), 'sluice'), (('dry', 2), 'relief')]"

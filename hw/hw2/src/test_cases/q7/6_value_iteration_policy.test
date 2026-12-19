@@ -1,0 +1,4 @@
+class: "EDWCTest"
+check: "policy"
+discount: "0.9"
+iterations: "200"
