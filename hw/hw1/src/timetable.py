@@ -82,8 +82,36 @@ def loadInstance(name):
 
 def buildCSP(data):
     """Return a csp.CSP for this instance, with makeNodeConsistent() already applied."""
-    "*** YOUR CODE HERE ***"
-    raise NotImplementedError
+    variables = list(data.courses)
+    all_values = [(slot, room) for room in data.rooms for slot in data.slots]
+    domains = {c: list(all_values) for c in variables}
+    neighbors = {c: [other for other in variables if other != c] for c in variables}
+
+    def unary(c, val):
+        slot, room = val
+        course = data.courses[c]
+        if course["enrolment"] > data.rooms[room]:
+            return False
+        if slot in data.unavailable.get(course["lecturer"], []):
+            return False
+        return True
+
+    def constraint(A, a, B, b):
+        sa, ra = a
+        sb, rb = b
+        if sa != sb:
+            return True
+        if ra == rb:
+            return False
+        if B in data.clashes[A]:
+            return False
+        if data.courses[A]["lecturer"] == data.courses[B]["lecturer"]:
+            return False
+        return True
+
+    problem = cspmod.CSP(variables, domains, neighbors, constraint, unary=unary)
+    problem.makeNodeConsistent()
+    return problem
 
 
 # ---------------------------------------------------------------------------
