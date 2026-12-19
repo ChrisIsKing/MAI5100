@@ -1,5 +1,0 @@
-class: "CSPSolveTest"
-problem: "queens200"
-config: "minconflicts"
-seed: "2"
-slack: "3"
