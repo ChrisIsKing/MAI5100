@@ -3,6 +3,7 @@
 - **Homework:** <!-- e.g. HW0 -->
 - **Name:**
 - **Submission folder:** <!-- e.g. hw/hw0/submissions/firstname_lastname -->
+- **Late days used on this homework:** <!-- 0 if on time. You have 4 for the semester, starting with HW1 -->
 
 ## Autograder output
 
