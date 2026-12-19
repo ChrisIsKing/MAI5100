@@ -1,7 +1,7 @@
 # MAI 5100 Homework 0: Search
 
 **Released:** Saturday, October 31, 2026
-**Due:** **Saturday, November 21, 2026 at 11:59 PM (Guyana time)**
+**Due:** **Saturday, November 28, 2026 at 11:59 PM (Guyana time)** (extended from November 21 because the November 14 class was cancelled)
 
 ![Pacman in a maze](https://inst.eecs.berkeley.edu/~cs188/fa26/assets/projects/maze.png)
 
@@ -131,6 +131,7 @@ python pacman.py -l tinyMaze -p SearchAgent -a fn=tinyMazeSearch
 ```
 
 The command above tells the `SearchAgent` to use `tinyMazeSearch` as its search algorithm, which is implemented in `search.py`. Pacman should navigate the maze successfully.
+
 Now it’s time to write full-fledged generic search functions to help Pacman plan routes! Pseudocode for the search algorithms you’ll write can be found in the lecture slides. Remember that a search node must contain not only a state but also the information necessary to reconstruct the path (plan) which gets to that state.
 
 **Important note:** All of your search functions need to return a list of actions that will lead the agent from the start to the goal. These actions all have to be legal moves (valid directions, no moving through walls).
@@ -483,7 +484,7 @@ Large language models can "plan routes" and "solve puzzles". But are they doing 
 
 The autograder in this repository is a **self-check**. Your final Part A and C grades also include hidden test cases, and your code may be reviewed by hand. The correctness of your implementation, not the autograder's judgement, determines your score.
 
-**Late policy:** Homeworks cannot be turned in late unless an extension is granted at least 24 hours before the deadline.
+**Late policy:** HW0 does not count against your late-day budget. See the [course late policy](../../README.md#late-policy) for later homeworks.
 
 ---
 
